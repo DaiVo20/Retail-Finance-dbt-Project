@@ -2,7 +2,7 @@
 
 {{
     config(
-      target_schema='main_snapshots',
+      target_schema='snapshots',
       unique_key='promotion_id',
       strategy='check',
       check_cols='all',

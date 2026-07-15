@@ -9,6 +9,7 @@ The checked-in profile writes to `retail_finance.duckdb` in the project root.
 
 ```bash
 uv sync
+uv run dbt deps
 uv run dbt debug --profiles-dir .
 uv run dbt build --profiles-dir .
 ```
@@ -39,5 +40,8 @@ uv run dbt docs generate --profiles-dir .
 
 This is a reproducible local demonstration, not an ingestion system. Source
 freshness is intentionally omitted because seed business dates are not load
-timestamps. The project does not currently include external dbt packages,
-incremental or microbatch models, semantic models, exposures, or dbt unit tests.
+timestamps. Installed packages provide reusable SQL, tests, and optional
+observability foundations; only `dbt_utils.generate_surrogate_key` is currently
+used. Elementary and dbt_artifacts models stay disabled until observability is
+configured. The project does not include incremental or microbatch models,
+semantic models, exposures, or dbt unit tests.

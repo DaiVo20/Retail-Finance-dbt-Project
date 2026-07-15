@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: seeds
     description: Raw seed data for retail finance system
-    schema: main
+    schema: default
     tables:
       - name: customers
         description: Customer master data

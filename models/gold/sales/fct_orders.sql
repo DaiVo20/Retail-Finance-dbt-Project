@@ -18,7 +18,7 @@ dim_payment_methods as (
 
 final as (
     select
-        md5(cast(o.order_id as varchar)) as order_key,
+        {{ dbt_utils.generate_surrogate_key(['o.order_id']) }} as order_key,
         o.order_id,
         o.order_date,
         o.order_status,

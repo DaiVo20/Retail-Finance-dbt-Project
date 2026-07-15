@@ -20,7 +20,7 @@ dim_suppliers as (
 
 final as (
     select
-        md5(cast(p.product_id as varchar)) as product_key,
+        {{ dbt_utils.generate_surrogate_key(['p.product_id']) }} as product_key,
         p.product_id,
         p.product_name,
         p.sku,

@@ -14,7 +14,7 @@ dim_products as (
 
 final as (
     select
-        md5(cast(inv.snapshot_id as varchar)) as inventory_snapshot_key,
+        {{ dbt_utils.generate_surrogate_key(['inv.snapshot_id']) }} as inventory_snapshot_key,
         inv.snapshot_id,
         inv.snapshot_date,
         p.product_key,

@@ -42,6 +42,7 @@ The maintained validation path is:
 
 ```bash
 uv sync
+uv run dbt deps
 uv run dbt compile --no-partial-parse --profiles-dir .
 uv run dbt build --profiles-dir .
 uv run dbt docs generate --profiles-dir .
@@ -53,8 +54,9 @@ snapshot natural key.
 
 ## Intentional scope boundaries
 
-- No external dbt packages; built-in tests and the local surrogate-key macro are
-  sufficient for the current models.
+- `dbt_utils` supplies surrogate keys. `dbt_expectations` is installed for
+  future data rules; Elementary and `dbt_artifacts` models remain disabled until
+  a concrete observability workflow requires them.
 - No source freshness checks; static seed business dates are not ingestion
   timestamps.
 - No incremental or microbatch materializations; the local data volume does not

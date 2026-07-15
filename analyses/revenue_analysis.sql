@@ -36,7 +36,7 @@ customer_lifetime_value as (
     select
         customer_id,
         -- Using surrogate key macro
-        {{ generate_surrogate_key(['customer_id']) }} as customer_sk,
+        {{ dbt_utils.generate_surrogate_key(['customer_id']) }} as customer_sk,
         count(distinct order_id) as total_orders,
         sum(calculated_revenue) as lifetime_revenue,
         avg(calculated_revenue) as avg_order_value,

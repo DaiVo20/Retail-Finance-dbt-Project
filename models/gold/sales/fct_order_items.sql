@@ -22,7 +22,7 @@ dim_products as (
 
 final as (
     select
-        md5(cast(oi.order_item_id as varchar)) as order_item_key,
+        {{ dbt_utils.generate_surrogate_key(['oi.order_item_id']) }} as order_item_key,
         oi.order_item_id,
         fo.order_key,
         oi.order_id,

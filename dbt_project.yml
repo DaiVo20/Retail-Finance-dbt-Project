@@ -32,6 +32,10 @@ on-run-end:
   - "{{ log('========================================', info=true) }}"
 
 models:
+  elementary:
+    +enabled: false
+  dbt_artifacts:
+    +enabled: false
   retail_finance:
     bronze:
       +materialized: view

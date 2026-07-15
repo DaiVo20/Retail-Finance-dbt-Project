@@ -16,7 +16,7 @@ dim_regions as (
 
 final as (
     select
-        md5(cast(c.customer_id as varchar)) as customer_key,
+        {{ dbt_utils.generate_surrogate_key(['c.customer_id']) }} as customer_key,
         c.customer_id,
         c.first_name,
         c.last_name,
