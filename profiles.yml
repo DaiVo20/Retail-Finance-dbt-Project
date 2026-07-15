@@ -1,0 +1,8 @@
+retail_finance:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: retail_finance.duckdb
+      threads: 4
+      schema: main

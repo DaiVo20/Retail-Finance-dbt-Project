@@ -1,0 +1,9 @@
+[project]
+name = "retail-finance-dbt-project"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.10"
+dependencies = [
+    "dbt-core>=1.11.12",
+    "dbt-duckdb>=1.10.1",
+]
