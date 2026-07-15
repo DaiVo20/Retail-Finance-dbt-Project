@@ -13,9 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v8
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
         with:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run dbt deps
-      - run: uv run dbt build --profiles-dir . --no-partial-parse
+      - run: uv run dbt seed --profiles-dir .
+      - run: uv run dbt build --exclude resource_type:seed --profiles-dir . --no-partial-parse
