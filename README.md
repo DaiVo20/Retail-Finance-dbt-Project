@@ -52,27 +52,7 @@ After `dbt clean`, run `uv run dbt deps` before the next build.
 
 ## Architecture
 
-```text
-CSV fixtures
-    │
-    ▼
-Seeds [default schema, 11 tables]
-    │
-    ▼
-Bronze [bronze schema, 11 typed views]
-    │
-    ▼
-Silver [silver schema, 6 cleaned views]
-    │
-    ├──────────────► Snapshots [snapshots schema, 3 SCD Type 2 tables]
-    │                                      │
-    └──────────────────────────────────────┤
-                                           ▼
-Gold [gold schema, 6 dimensions and 3 facts]
-    │
-    ▼
-Marts [marts schema, 5 aggregate tables]
-```
+![Retail Finance dbt lineage from CSV seeds through bronze, silver, snapshots, gold, and business marts](docs/lineage.svg)
 
 The custom `generate_schema_name` macro keeps these schema names instead of
 dbt's default `<target_schema>_<custom_schema>` convention. Bronze and silver

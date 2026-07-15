@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" role="img" aria-labelledby="title desc">
+  <title id="title">Retail Finance dbt model lineage</title>
+  <desc id="desc">Data flows from CSV seeds through bronze and silver views, then through snapshots and gold tables into five business marts.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#17223a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#66d9ef"/>
+    </marker>
+    <style>
+      .heading { fill: #f8fafc; font: 700 30px ui-sans-serif, system-ui, sans-serif; }
+      .subtitle { fill: #94a3b8; font: 15px ui-sans-serif, system-ui, sans-serif; }
+      .card-title { fill: #f8fafc; font: 700 21px ui-sans-serif, system-ui, sans-serif; }
+      .schema { fill: #94a3b8; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .body { fill: #dbeafe; font: 14px ui-sans-serif, system-ui, sans-serif; }
+      .model { fill: #cbd5e1; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .label { fill: #7dd3fc; font: 12px ui-sans-serif, system-ui, sans-serif; }
+      .card { fill: #111a2e; stroke-width: 2; }
+      .flow { fill: none; stroke: #66d9ef; stroke-width: 3; marker-end: url(#arrow); }
+      .selective { fill: none; stroke: #66d9ef; stroke-width: 2; stroke-dasharray: 7 7; marker-end: url(#arrow); opacity: .8; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="800" rx="24" fill="url(#background)"/>
+  <text x="46" y="54" class="heading">Retail Finance dbt lineage</text>
+  <text x="46" y="82" class="subtitle">31 models · 3 snapshots · 11 seeds · DuckDB</text>
+
+  <path class="flow" d="M 230 267 L 270 267"/>
+  <path class="flow" d="M 480 267 L 520 267"/>
+  <path class="flow" d="M 740 205 L 780 205"/>
+  <path class="flow" d="M 740 395 L 780 395"/>
+  <path class="flow" d="M 915 285 L 915 320"/>
+  <path class="flow" d="M 1050 452 L 1090 452"/>
+  <path class="selective" d="M 480 490 C 610 650, 680 650, 780 560"/>
+  <path class="selective" d="M 740 585 C 870 720, 990 720, 1090 585"/>
+
+  <text x="568" y="643" class="label">reference dimensions</text>
+  <text x="838" y="714" class="label">promotion inputs</text>
+
+  <g>
+    <rect class="card" x="40" y="130" width="190" height="275" rx="16" stroke="#64748b"/>
+    <text x="60" y="168" class="card-title">Seeds</text>
+    <text x="60" y="192" class="schema">default · tables</text>
+    <text x="60" y="230" class="body">11 CSV fixtures</text>
+    <text x="60" y="254" class="body">360 data rows</text>
+    <text x="60" y="294" class="model">customers</text>
+    <text x="60" y="318" class="model">products</text>
+    <text x="60" y="342" class="model">orders + items</text>
+    <text x="60" y="366" class="model">inventory</text>
+    <text x="60" y="390" class="model">promotions</text>
+  </g>
+
+  <g>
+    <rect class="card" x="270" y="130" width="210" height="385" rx="16" stroke="#f59e0b"/>
+    <text x="292" y="168" class="card-title">Bronze</text>
+    <text x="292" y="192" class="schema">bronze · 11 views</text>
+    <text x="292" y="230" class="body">Typed projections</text>
+    <text x="292" y="254" class="body">Model contracts</text>
+    <text x="292" y="292" class="model">raw_customers</text>
+    <text x="292" y="316" class="model">raw_products</text>
+    <text x="292" y="340" class="model">raw_orders</text>
+    <text x="292" y="364" class="model">raw_order_items</text>
+    <text x="292" y="388" class="model">raw_inventory_*</text>
+    <text x="292" y="412" class="model">raw_promotions</text>
+    <text x="292" y="436" class="model">raw_reference_*</text>
+  </g>
+
+  <g>
+    <rect class="card" x="520" y="130" width="220" height="480" rx="16" stroke="#94a3b8"/>
+    <text x="542" y="168" class="card-title">Silver</text>
+    <text x="542" y="192" class="schema">silver · 6 views</text>
+    <text x="542" y="230" class="body">Cleaning</text>
+    <text x="542" y="254" class="body">Normalization</text>
+    <text x="542" y="292" class="model">stg_customers</text>
+    <text x="542" y="316" class="model">stg_products</text>
+    <text x="542" y="340" class="model">stg_orders</text>
+    <text x="542" y="364" class="model">stg_order_items</text>
+    <text x="542" y="388" class="model">stg_inventory_*</text>
+    <text x="542" y="412" class="model">stg_promotions</text>
+  </g>
+
+  <g>
+    <rect class="card" x="780" y="130" width="270" height="155" rx="16" stroke="#a78bfa"/>
+    <text x="802" y="168" class="card-title">Snapshots</text>
+    <text x="802" y="192" class="schema">snapshots · 3 tables</text>
+    <text x="802" y="228" class="model">customers · products</text>
+    <text x="802" y="252" class="model">promotions · check strategy</text>
+  </g>
+
+  <g>
+    <rect class="card" x="780" y="320" width="270" height="350" rx="16" stroke="#facc15"/>
+    <text x="802" y="358" class="card-title">Gold</text>
+    <text x="802" y="382" class="schema">gold · 9 tables</text>
+    <text x="802" y="420" class="body">Current dimensions</text>
+    <text x="802" y="448" class="model">dim_customers</text>
+    <text x="802" y="472" class="model">dim_products</text>
+    <text x="802" y="496" class="model">dim_categories</text>
+    <text x="802" y="520" class="model">dim_suppliers</text>
+    <text x="802" y="544" class="model">dim_regions + payments</text>
+    <text x="802" y="582" class="body">Facts</text>
+    <text x="802" y="610" class="model">fct_orders + items</text>
+    <text x="802" y="634" class="model">fct_inventory_snapshot</text>
+  </g>
+
+  <g>
+    <rect class="card" x="1090" y="130" width="270" height="540" rx="16" stroke="#22c55e"/>
+    <text x="1112" y="168" class="card-title">Business marts</text>
+    <text x="1112" y="192" class="schema">marts · 5 tables</text>
+    <text x="1112" y="238" class="model">customer_lifetime_value</text>
+    <text x="1112" y="286" class="model">product_performance</text>
+    <text x="1112" y="334" class="model">monthly_revenue_summary</text>
+    <text x="1112" y="382" class="model">inventory_turnover</text>
+    <text x="1112" y="430" class="model">promotion_effectiveness</text>
+    <text x="1112" y="486" class="body">Customer value</text>
+    <text x="1112" y="514" class="body">Revenue and profit</text>
+    <text x="1112" y="542" class="body">Inventory health</text>
+    <text x="1112" y="570" class="body">Promotion lift and ROI</text>
+  </g>
+
+  <line x1="46" y1="758" x2="82" y2="758" stroke="#66d9ef" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="94" y="763" class="subtitle">Primary dependency</text>
+  <line x1="260" y1="758" x2="296" y2="758" stroke="#66d9ef" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+  <text x="308" y="763" class="subtitle">Selective cross-layer dependency</text>
+</svg>
