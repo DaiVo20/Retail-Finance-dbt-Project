@@ -1,12 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        incremental_strategy='microbatch',
-        event_time='order_date',
-        batch_size='day',
-        begin='2020-01-01',
-        lookback=0,
-        unique_key='order_key'
+        materialized='table'
     )
 }}
 
@@ -40,10 +34,6 @@ final as (
     from stg_orders o
     left join dim_customers c on o.customer_id = c.customer_id
     left join dim_payment_methods pm on o.payment_method_id = pm.payment_method_id
-    {% if is_incremental() %}
-    where o.order_date >= '{{ event_time_start }}'
-      and o.order_date < '{{ event_time_end }}'
-    {% endif %}
 )
 
 select * from final

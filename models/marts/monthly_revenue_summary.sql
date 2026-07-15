@@ -13,7 +13,7 @@ with monthly_orders as (
         o.order_id,
         o.total_amount,
         o.customer_id
-    from {{ ref('stg_orders') }} o
+    from {{ ref('fct_orders') }} o
     where o.order_status not in ('cancelled')
 ),
 

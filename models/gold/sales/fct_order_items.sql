@@ -1,12 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        incremental_strategy='microbatch',
-        event_time='order_date',
-        batch_size='day',
-        begin='2020-01-01',
-        lookback=0,
-        unique_key='order_item_key'
+        materialized='table'
     )
 }}
 
@@ -46,10 +40,6 @@ final as (
     inner join stg_orders o on oi.order_id = o.order_id
     left join fct_orders fo on oi.order_id = fo.order_id
     left join dim_products p on oi.product_id = p.product_id
-    {% if is_incremental() %}
-    where o.order_date >= '{{ event_time_start }}'
-      and o.order_date < '{{ event_time_end }}'
-    {% endif %}
 )
 
 select * from final

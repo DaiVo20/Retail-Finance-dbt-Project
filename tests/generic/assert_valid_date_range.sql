@@ -14,8 +14,9 @@
     Usage in schema.yml:
         tests:
           - assert_valid_date_range:
-              start_date_col: created_at
-              end_date_col: updated_at
+              arguments:
+                start_date_col: created_at
+                end_date_col: updated_at
     #}
 
     select

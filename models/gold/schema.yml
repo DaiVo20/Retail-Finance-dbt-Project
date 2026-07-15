@@ -70,8 +70,9 @@ models:
           - unique
           - not_null
           - relationships:
-              to: ref('stg_customers')
-              field: customer_id
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
       - name: first_name
         description: Customer first name
       - name: last_name
@@ -100,8 +101,9 @@ models:
         description: Foreign key to region dimension
         tests:
           - relationships:
-              to: ref('dim_regions')
-              field: region_id
+              arguments:
+                to: ref('dim_regions')
+                field: region_id
       - name: region_name
         description: Name of the customer's region
       - name: region_country
@@ -123,8 +125,9 @@ models:
           - unique
           - not_null
           - relationships:
-              to: ref('stg_products')
-              field: product_id
+              arguments:
+                to: ref('stg_products')
+                field: product_id
       - name: product_name
         description: Product name
         tests:
@@ -146,8 +149,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_categories')
-              field: category_id
+              arguments:
+                to: ref('dim_categories')
+                field: category_id
       - name: category_name
         description: Product category name
       - name: parent_category_id
@@ -157,8 +161,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_suppliers')
-              field: supplier_id
+              arguments:
+                to: ref('dim_suppliers')
+                field: supplier_id
       - name: supplier_name
         description: Supplier company name
       - name: supplier_contact_email
@@ -170,14 +175,9 @@ models:
 
   # Facts
   - name: fct_orders
-    description: Order-level fact table with microbatch incremental processing
+    description: Order-level fact table
     config:
-      materialized: incremental
-      incremental_strategy: microbatch
-      event_time: order_date
-      batch_size: day
-      lookback: 0
-      unique_key: order_key
+      materialized: table
     columns:
       - name: order_key
         description: MD5 surrogate key for the order
@@ -190,8 +190,9 @@ models:
           - unique
           - not_null
           - relationships:
-              to: ref('stg_orders')
-              field: order_id
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: order_date
         description: Date when the order was placed (partition key)
         tests:
@@ -201,26 +202,30 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
+              arguments:
+                values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
       - name: customer_key
         description: Foreign key to customer dimension
         tests:
           - relationships:
-              to: ref('dim_customers')
-              field: customer_key
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
       - name: customer_id
         description: Natural key reference to customer
         tests:
           - not_null
           - relationships:
-              to: ref('stg_customers')
-              field: customer_id
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
       - name: payment_method_id
         description: Foreign key to payment method dimension
         tests:
           - relationships:
-              to: ref('dim_payment_methods')
-              field: payment_method_id
+              arguments:
+                to: ref('dim_payment_methods')
+                field: payment_method_id
       - name: payment_method_name
         description: Name of the payment method used
       - name: shipping_address
@@ -237,15 +242,9 @@ models:
           - not_null
 
   - name: fct_order_items
-    description: Line item-level fact table with microbatch incremental processing
+    description: Line item-level fact table
     config:
-      materialized: incremental
-      incremental_strategy: microbatch
-      event_time: order_date
-      batch_size: day
-      begin: '2024-01-01'
-      lookback: 0
-      unique_key: order_item_key
+      materialized: table
     columns:
       - name: order_item_key
         description: MD5 surrogate key for the order item
@@ -258,21 +257,24 @@ models:
           - unique
           - not_null
           - relationships:
-              to: ref('stg_order_items')
-              field: order_item_id
+              arguments:
+                to: ref('stg_order_items')
+                field: order_item_id
       - name: order_key
         description: Foreign key to order fact table
         tests:
           - relationships:
-              to: ref('fct_orders')
-              field: order_key
+              arguments:
+                to: ref('fct_orders')
+                field: order_key
       - name: order_id
         description: Natural key reference to order
         tests:
           - not_null
           - relationships:
-              to: ref('stg_orders')
-              field: order_id
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: order_date
         description: Date when the order was placed (partition key)
         tests:
@@ -281,15 +283,17 @@ models:
         description: Foreign key to product dimension
         tests:
           - relationships:
-              to: ref('dim_products')
-              field: product_key
+              arguments:
+                to: ref('dim_products')
+                field: product_key
       - name: product_id
         description: Natural key reference to product
         tests:
           - not_null
           - relationships:
-              to: ref('stg_products')
-              field: product_id
+              arguments:
+                to: ref('stg_products')
+                field: product_id
       - name: quantity
         description: Quantity of product ordered
         tests:
@@ -312,14 +316,9 @@ models:
         description: Calculated profit for the line (line_total - line_cost)
 
   - name: fct_inventory_snapshot
-    description: Daily inventory snapshot fact table with microbatch incremental processing
+    description: Daily inventory snapshot fact table
     config:
-      materialized: incremental
-      incremental_strategy: microbatch
-      event_time: snapshot_date
-      batch_size: day
-      lookback: 0
-      unique_key: inventory_snapshot_key
+      materialized: table
     columns:
       - name: inventory_snapshot_key
         description: MD5 surrogate key for the inventory snapshot
@@ -332,8 +331,9 @@ models:
           - unique
           - not_null
           - relationships:
-              to: ref('stg_inventory_snapshots')
-              field: snapshot_id
+              arguments:
+                to: ref('stg_inventory_snapshots')
+                field: snapshot_id
       - name: snapshot_date
         description: Date of the inventory snapshot (partition key)
         tests:
@@ -342,15 +342,17 @@ models:
         description: Foreign key to product dimension
         tests:
           - relationships:
-              to: ref('dim_products')
-              field: product_key
+              arguments:
+                to: ref('dim_products')
+                field: product_key
       - name: product_id
         description: Natural key reference to product
         tests:
           - not_null
           - relationships:
-              to: ref('stg_products')
-              field: product_id
+              arguments:
+                to: ref('stg_products')
+                field: product_id
       - name: quantity_on_hand
         description: Current inventory quantity on hand
         tests:

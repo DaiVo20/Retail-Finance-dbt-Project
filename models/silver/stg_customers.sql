@@ -21,8 +21,7 @@ cleaned as (
         trim(zip_code) as zip_code,
         region_id,
         customer_segment,
-        registration_date,
-        current_timestamp as updated_at  -- For SCD Type 2 snapshot tracking
+        registration_date
     from source
     where customer_id is not null
         and email is not null

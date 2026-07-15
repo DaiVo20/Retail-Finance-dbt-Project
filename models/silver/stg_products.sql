@@ -16,8 +16,7 @@ cleaned as (
         supplier_id,
         sku,
         unit_price,
-        cost_price,
-        current_timestamp as updated_at  -- For SCD Type 2 snapshot tracking
+        cost_price
     from source
     where product_id is not null
       and unit_price >= 0

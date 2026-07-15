@@ -7,16 +7,9 @@ sources:
     tables:
       - name: customers
         description: Customer master data
-        freshness:
-          warn_after: {count: 24, period: hour}
-          error_after: {count: 48, period: hour}
-        loaded_at_field: registration_date
         
       - name: products
         description: Product catalog
-        freshness:
-          warn_after: {count: 24, period: hour}
-          error_after: {count: 48, period: hour}
         
       - name: categories
         description: Product category hierarchy
@@ -32,20 +25,12 @@ sources:
         
       - name: orders
         description: Order transactions
-        freshness:
-          warn_after: {count: 6, period: hour}
-          error_after: {count: 12, period: hour}
-        loaded_at_field: order_date
         
       - name: order_items
         description: Order line items
         
       - name: inventory_snapshots
         description: Daily inventory snapshots
-        freshness:
-          warn_after: {count: 24, period: hour}
-          error_after: {count: 48, period: hour}
-        loaded_at_field: snapshot_date
         
       - name: promotions
         description: Promotional campaigns

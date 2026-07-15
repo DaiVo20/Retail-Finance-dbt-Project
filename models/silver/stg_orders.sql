@@ -13,7 +13,7 @@ cleaned as (
         order_id,
         customer_id,
         order_date,
-        order_status,
+        lower(trim(order_status)) as order_status,
         payment_method_id,
         shipping_address,
         shipping_city,

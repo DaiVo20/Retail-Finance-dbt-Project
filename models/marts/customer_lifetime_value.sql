@@ -13,7 +13,7 @@ with customer_orders as (
         o.order_id,
         o.order_date,
         o.total_amount
-    from {{ ref('stg_orders') }} o
+    from {{ ref('fct_orders') }} o
     where o.order_status not in ('cancelled')
 ),
 
@@ -39,7 +39,7 @@ customer_metrics as (
         datediff('day', c.registration_date, current_date) as days_since_registration,
         datediff('day', min(co.order_date), max(co.order_date)) as active_days
 
-    from {{ ref('stg_customers') }} c
+    from {{ ref('dim_customers') }} c
     left join customer_orders co on c.customer_id = co.customer_id
     group by
         c.customer_id,

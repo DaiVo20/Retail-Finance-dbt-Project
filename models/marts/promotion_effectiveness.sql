@@ -38,8 +38,8 @@ promoted_sales as (
         count(distinct o.customer_id) as unique_customers
     from promotion_products pp
     inner join promotions pr on pp.promotion_id = pr.promotion_id
-    inner join {{ ref('stg_order_items') }} oi on pp.product_id = oi.product_id
-    inner join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
+    inner join {{ ref('fct_order_items') }} oi on pp.product_id = oi.product_id
+    inner join {{ ref('fct_orders') }} o on oi.order_id = o.order_id
     where o.order_date between pr.start_date and pr.end_date
       and o.order_status not in ('cancelled')
     group by pp.promotion_id, oi.product_id
@@ -56,9 +56,9 @@ baseline_sales as (
         (sum(oi.quantity) / 30.0) as daily_baseline_units
     from promotion_products pp
     inner join promotions pr on pp.promotion_id = pr.promotion_id
-    inner join {{ ref('stg_order_items') }} oi on pp.product_id = oi.product_id
-    inner join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
-    where o.order_date between dateadd('day', -30, pr.start_date) and dateadd('day', -1, pr.start_date)
+    inner join {{ ref('fct_order_items') }} oi on pp.product_id = oi.product_id
+    inner join {{ ref('fct_orders') }} o on oi.order_id = o.order_id
+    where o.order_date between pr.start_date - interval 30 day and pr.start_date - interval 1 day
       and o.order_status not in ('cancelled')
     group by pp.promotion_id, oi.product_id
 ),
@@ -68,7 +68,7 @@ product_costs as (
     select
         product_id,
         cost_price
-    from {{ ref('stg_products') }}
+    from {{ ref('dim_products') }}
 ),
 
 promotion_metrics as (

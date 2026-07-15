@@ -1,12 +1,6 @@
 {{
     config(
-        materialized='incremental',
-        incremental_strategy='microbatch',
-        event_time='snapshot_date',
-        batch_size='day',
-        begin='2020-01-01',
-        lookback=0,
-        unique_key='inventory_snapshot_key'
+        materialized='table'
     )
 }}
 
@@ -39,10 +33,6 @@ final as (
         p.category_name
     from stg_inventory_snapshots inv
     left join dim_products p on inv.product_id = p.product_id
-    {% if is_incremental() %}
-    where inv.snapshot_date >= '{{ event_time_start }}'
-      and inv.snapshot_date < '{{ event_time_end }}'
-    {% endif %}
 )
 
 select * from final

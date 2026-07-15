@@ -11,11 +11,11 @@ with product_sales as (
     select
         oi.product_id,
         sum(oi.quantity) as total_units_sold,
-        count(distinct o.order_date) as days_with_sales,
-        min(o.order_date) as first_sale_date,
-        max(o.order_date) as last_sale_date
-    from {{ ref('stg_order_items') }} oi
-    inner join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
+        count(distinct oi.order_date) as days_with_sales,
+        min(oi.order_date) as first_sale_date,
+        max(oi.order_date) as last_sale_date
+    from {{ ref('fct_order_items') }} oi
+    inner join {{ ref('fct_orders') }} o on oi.order_id = o.order_id
     where o.order_status not in ('cancelled')
     group by oi.product_id
 ),
@@ -27,12 +27,12 @@ latest_inventory as (
         inv.reorder_point,
         inv.reorder_quantity,
         inv.snapshot_date
-    from {{ ref('stg_inventory_snapshots') }} inv
+    from {{ ref('fct_inventory_snapshot') }} inv
     inner join (
         select
             product_id,
             max(snapshot_date) as max_snapshot_date
-        from {{ ref('stg_inventory_snapshots') }}
+        from {{ ref('fct_inventory_snapshot') }}
         group by product_id
     ) latest on inv.product_id = latest.product_id
                and inv.snapshot_date = latest.max_snapshot_date
@@ -43,7 +43,7 @@ product_inventory_metrics as (
         p.product_id,
         p.product_name,
         p.sku,
-        c.category_name,
+        p.category_name,
         p.unit_price,
         p.cost_price,
 
@@ -59,10 +59,9 @@ product_inventory_metrics as (
         ps.first_sale_date,
         ps.last_sale_date
 
-    from {{ ref('stg_products') }} p
+    from {{ ref('dim_products') }} p
     left join latest_inventory li on p.product_id = li.product_id
     left join product_sales ps on p.product_id = ps.product_id
-    left join {{ ref('dim_categories') }} c on p.category_id = c.category_id
 )
 
 select

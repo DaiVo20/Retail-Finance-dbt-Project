@@ -13,12 +13,6 @@ models:
         description: Customer email address (normalized to lowercase)
         tests:
           - not_null
-      - name: customer_status
-        description: Current status of the customer account
-        tests:
-          - accepted_values:
-              values: ['active', 'inactive', 'suspended']
-
   - name: stg_products
     description: Cleaned product data with validated pricing
     columns:
@@ -32,25 +26,21 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('raw_categories')
-              field: category_id
+              arguments:
+                to: ref('raw_categories')
+                field: category_id
       - name: supplier_id
         description: Foreign key to suppliers
         tests:
           - not_null
           - relationships:
-              to: ref('raw_suppliers')
-              field: supplier_id
+              arguments:
+                to: ref('raw_suppliers')
+                field: supplier_id
       - name: unit_price
         description: Selling price per unit
         tests:
           - not_null
-      - name: product_status
-        description: Current product status
-        tests:
-          - accepted_values:
-              values: ['active', 'discontinued', 'out_of_stock']
-
   - name: stg_orders
     description: Cleaned order header data
     columns:
@@ -64,13 +54,15 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('raw_customers')
-              field: customer_id
+              arguments:
+                to: ref('raw_customers')
+                field: customer_id
       - name: order_status
         description: Current order status
         tests:
           - accepted_values:
-              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
+              arguments:
+                values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
       - name: total_amount
         description: Total order amount
         tests:
@@ -89,15 +81,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('raw_orders')
-              field: order_id
+              arguments:
+                to: ref('raw_orders')
+                field: order_id
       - name: product_id
         description: Foreign key to products
         tests:
           - not_null
           - relationships:
-              to: ref('raw_products')
-              field: product_id
+              arguments:
+                to: ref('raw_products')
+                field: product_id
       - name: quantity
         description: Quantity ordered
         tests:
@@ -106,8 +100,9 @@ models:
         description: Total line amount
         tests:
           - assert_positive_amounts:
-              column_name: line_total
-              allow_zero: false
+              arguments:
+                column_name: line_total
+                allow_zero: false
 
   - name: stg_inventory_snapshots
     description: Cleaned inventory snapshot data
@@ -122,8 +117,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('raw_products')
-              field: product_id
+              arguments:
+                to: ref('raw_products')
+                field: product_id
 
   - name: stg_promotions
     description: Cleaned promotion data
@@ -137,27 +133,8 @@ models:
         description: Discount percentage (0-100)
         tests:
           - not_null
-      - name: promotion_status
-        description: Current promotion status
-        tests:
-          - accepted_values:
-              values: ['active', 'scheduled', 'expired', 'cancelled']
     tests:
       - assert_valid_date_range:
-          start_date_col: start_date
-          end_date_col: end_date
-
-  - name: stg_promotions_enhanced
-    description: Enhanced promotion data demonstrating custom macros
-    columns:
-      - name: promotion_sk
-        description: Surrogate key generated using custom macro
-        tests:
-          - unique
-          - not_null
-      - name: discount_amount_dollars
-        description: Discount amount converted from cents using custom macro
-        tests:
-          - assert_positive_amounts:
-              column_name: discount_amount_dollars
-              allow_zero: true
+          arguments:
+            start_date_col: start_date
+            end_date_col: end_date

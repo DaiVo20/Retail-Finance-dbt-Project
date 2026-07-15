@@ -4,8 +4,10 @@
     )
 }}
 
-with stg_customers as (
-    select * from {{ ref('stg_customers') }}
+with current_customers as (
+    select *
+    from {{ ref('customers_snapshot') }}
+    where dbt_valid_to is null
 ),
 
 dim_regions as (
@@ -29,7 +31,7 @@ final as (
         r.region_id,
         r.region_name,
         r.country as region_country
-    from stg_customers c
+    from current_customers c
     left join dim_regions r on c.region_id = r.region_id
 )
 

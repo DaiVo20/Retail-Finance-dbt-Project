@@ -14,8 +14,9 @@
     Usage in schema.yml:
         tests:
           - assert_positive_amounts:
-              column_name: total_amount
-              allow_zero: true
+              arguments:
+                column_name: total_amount
+                allow_zero: true
     #}
 
     select

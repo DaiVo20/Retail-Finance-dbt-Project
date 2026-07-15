@@ -3,43 +3,10 @@ version: 2
 macros:
   - name: generate_surrogate_key
     description: |
-      Generate a surrogate key by creating an MD5 hash from a list of fields.
-      Concatenates field values with pipe delimiter and handles NULL values.
+      Generate a deterministic MD5 surrogate key from an ordered list of fields.
+      Field values are cast to strings, NULL values become empty strings, and
+      values are separated with a pipe delimiter before hashing.
     arguments:
       - name: field_list
         type: list
-        description: List of column names to include in the surrogate key hash
-
-  - name: cents_to_dollars
-    description: |
-      Convert integer cent values to decimal dollar amounts.
-      Useful for financial calculations stored as integers to avoid floating point errors.
-    arguments:
-      - name: column_name
-        type: string
-        description: Name of the column containing cent values
-      - name: precision
-        type: integer
-        description: Number of decimal places (default is 2)
-
-  - name: pivot_metric
-    description: |
-      Dynamically generate pivot table SQL based on distinct column values.
-      Executes a query at compile time to determine pivot columns.
-      Note: Requires compilation context (execute=true).
-    arguments:
-      - name: table_name
-        type: string
-        description: Source table or CTE name to pivot
-      - name: row_field
-        type: string
-        description: Column to use as row dimension
-      - name: column_field
-        type: string
-        description: Column whose distinct values become pivot columns
-      - name: metric_field
-        type: string
-        description: Numeric column to aggregate
-      - name: aggregation
-        type: string
-        description: Aggregation function (sum, avg, max, min, count)
+        description: Ordered SQL expressions to cast, concatenate, and hash

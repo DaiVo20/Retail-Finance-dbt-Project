@@ -1,25 +1,43 @@
 # Retail Finance dbt Project
 
-dbt project for retail finance data transformation with DuckDB backend.
+A local retail analytics project built with dbt Core and DuckDB. Static CSV
+seeds feed a medallion-style model and a small set of business marts.
 
-## Setup
+## Run locally
+
+The checked-in profile writes to `retail_finance.duckdb` in the project root.
 
 ```bash
-# Install dependencies
 uv sync
-
-# Configure profile (copy and edit with your settings)
-cp profiles.yml ~/.dbt/profiles.yml
-
-# Run dbt
-uv run dbt debug
-uv run dbt run
+uv run dbt debug --profiles-dir .
+uv run dbt build --profiles-dir .
 ```
 
-## Architecture
+`dbt build` seeds the 11 source tables, runs snapshots and models in dependency
+order, and executes the configured tests.
 
-Medallion architecture:
-- **bronze**: Raw data views
-- **silver**: Cleaned/conformed data views
-- **gold**: Business logic tables
-- **marts**: Analytics-ready tables
+## Data layers
+
+- **Bronze**: typed views over the static seed tables.
+- **Silver**: cleaned and conformed staging views.
+- **Snapshots**: customer, product, and promotion history using dbt's `check`
+  strategy on business attributes.
+- **Gold**: current-state Type 1 dimensions sourced from the current snapshot
+  row, plus table-materialized facts and reference dimensions.
+- **Marts**: table-materialized business aggregates built from gold facts and
+  dimensions where those models exist.
+
+## Validate changes
+
+```bash
+uv run dbt compile --no-partial-parse --profiles-dir .
+uv run dbt build --profiles-dir .
+uv run dbt docs generate --profiles-dir .
+```
+
+## Scope
+
+This is a reproducible local demonstration, not an ingestion system. Source
+freshness is intentionally omitted because seed business dates are not load
+timestamps. The project does not currently include external dbt packages,
+incremental or microbatch models, semantic models, exposures, or dbt unit tests.

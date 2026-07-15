@@ -4,8 +4,10 @@
     )
 }}
 
-with stg_products as (
-    select * from {{ ref('stg_products') }}
+with current_products as (
+    select *
+    from {{ ref('products_snapshot') }}
+    where dbt_valid_to is null
 ),
 
 dim_categories as (
@@ -33,7 +35,7 @@ final as (
         s.contact_email as supplier_contact_email,
         s.country as supplier_country,
         s.rating as supplier_rating
-    from stg_products p
+    from current_products p
     left join dim_categories c on p.category_id = c.category_id
     left join dim_suppliers s on p.supplier_id = s.supplier_id
 )

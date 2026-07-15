@@ -15,8 +15,8 @@ with product_sales as (
         oi.discount_amount,
         o.order_status,
         o.order_date
-    from {{ ref('stg_order_items') }} oi
-    inner join {{ ref('stg_orders') }} o on oi.order_id = o.order_id
+    from {{ ref('fct_order_items') }} oi
+    inner join {{ ref('fct_orders') }} o on oi.order_id = o.order_id
     where o.order_status not in ('cancelled')
 ),
 
@@ -25,8 +25,8 @@ product_metrics as (
         p.product_id,
         p.product_name,
         p.sku,
-        c.category_name,
-        s.supplier_name,
+        p.category_name,
+        p.supplier_name,
         p.unit_price,
         p.cost_price,
 
@@ -41,16 +41,14 @@ product_metrics as (
         coalesce(sum(ps.quantity * p.cost_price), 0) as total_cost,
         coalesce(sum(ps.line_total) - sum(ps.quantity * p.cost_price), 0) as total_profit
 
-    from {{ ref('stg_products') }} p
+    from {{ ref('dim_products') }} p
     left join product_sales ps on p.product_id = ps.product_id
-    left join {{ ref('dim_categories') }} c on p.category_id = c.category_id
-    left join {{ ref('dim_suppliers') }} s on p.supplier_id = s.supplier_id
     group by
         p.product_id,
         p.product_name,
         p.sku,
-        c.category_name,
-        s.supplier_name,
+        p.category_name,
+        p.supplier_name,
         p.unit_price,
         p.cost_price
 )

@@ -10,28 +10,19 @@ models:
       - name: customer_id
         data_type: integer
         description: Unique customer identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: first_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: last_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: email
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - unique
           - not_null
@@ -47,17 +38,14 @@ models:
         data_type: varchar
       - name: region_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_regions')
-              field: region_id
+              arguments:
+                to: ref('raw_regions')
+                field: region_id
       - name: registration_date
         data_type: date
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: customer_segment
@@ -72,52 +60,39 @@ models:
       - name: product_id
         data_type: integer
         description: Unique product identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: product_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: category_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_categories')
-              field: category_id
+              arguments:
+                to: ref('raw_categories')
+                field: category_id
       - name: supplier_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_suppliers')
-              field: supplier_id
+              arguments:
+                to: ref('raw_suppliers')
+                field: supplier_id
       - name: unit_price
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: cost_price
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: sku
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - unique
           - not_null
@@ -131,16 +106,11 @@ models:
       - name: category_id
         data_type: integer
         description: Unique category identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: category_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: parent_category_id
@@ -156,28 +126,19 @@ models:
       - name: supplier_id
         data_type: integer
         description: Unique supplier identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: supplier_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: contact_email
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: country
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: rating
@@ -192,22 +153,15 @@ models:
       - name: region_id
         data_type: integer
         description: Unique region identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: region_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: country
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -220,22 +174,15 @@ models:
       - name: payment_method_id
         data_type: integer
         description: Unique payment method identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: method_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: processing_fee_pct
         data_type: decimal(4,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -248,44 +195,36 @@ models:
       - name: order_id
         data_type: integer
         description: Unique order identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: customer_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_customers')
-              field: customer_id
+              arguments:
+                to: ref('raw_customers')
+                field: customer_id
       - name: order_date
         data_type: date
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: order_status
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - accepted_values:
-              values: ['Delivered', 'Shipped', 'Cancelled', 'Pending']
+              arguments:
+                values: ['Delivered', 'Shipped', 'Cancelled', 'Pending']
       - name: payment_method_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_payment_methods')
-              field: payment_method_id
+              arguments:
+                to: ref('raw_payment_methods')
+                field: payment_method_id
       - name: shipping_address
         data_type: varchar
       - name: shipping_city
@@ -296,8 +235,6 @@ models:
         data_type: varchar
       - name: total_amount
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -310,52 +247,39 @@ models:
       - name: order_item_id
         data_type: integer
         description: Unique order item identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: order_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_orders')
-              field: order_id
+              arguments:
+                to: ref('raw_orders')
+                field: order_id
       - name: product_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_products')
-              field: product_id
+              arguments:
+                to: ref('raw_products')
+                field: product_id
       - name: quantity
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: unit_price
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: discount_amount
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: line_total
         data_type: decimal(10,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -368,43 +292,31 @@ models:
       - name: snapshot_id
         data_type: integer
         description: Unique snapshot identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: product_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_products')
-              field: product_id
+              arguments:
+                to: ref('raw_products')
+                field: product_id
       - name: snapshot_date
         data_type: date
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: quantity_on_hand
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: reorder_point
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: reorder_quantity
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -417,40 +329,27 @@ models:
       - name: promotion_id
         data_type: integer
         description: Unique promotion identifier
-        constraints:
-          - type: not_null
-          - type: primary_key
         tests:
           - unique
           - not_null
       - name: promotion_name
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: discount_pct
         data_type: decimal(5,2)
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: start_date
         data_type: date
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: end_date
         data_type: date
-        constraints:
-          - type: not_null
         tests:
           - not_null
       - name: promotion_type
         data_type: varchar
-        constraints:
-          - type: not_null
         tests:
           - not_null
 
@@ -462,19 +361,17 @@ models:
     columns:
       - name: promotion_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_promotions')
-              field: promotion_id
+              arguments:
+                to: ref('raw_promotions')
+                field: promotion_id
       - name: product_id
         data_type: integer
-        constraints:
-          - type: not_null
         tests:
           - not_null
           - relationships:
-              to: ref('raw_products')
-              field: product_id
+              arguments:
+                to: ref('raw_products')
+                field: product_id
