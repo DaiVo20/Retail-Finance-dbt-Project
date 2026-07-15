@@ -36,3 +36,4 @@ Thumbs.db
 
 # Docs
 site/
+dbt_internal_packages/

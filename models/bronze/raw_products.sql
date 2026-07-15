@@ -12,7 +12,7 @@ select
   product_name,
   category_id,
   supplier_id,
-  unit_price,
-  cost_price,
+  cast(unit_price as decimal(10,2)) as unit_price,
+  cast(cost_price as decimal(10,2)) as cost_price,
   sku
 from {{ source('seeds', 'products') }}

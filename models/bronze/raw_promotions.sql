@@ -10,7 +10,7 @@
 select
   promotion_id,
   promotion_name,
-  discount_pct,
+  cast(discount_pct as decimal(5,2)) as discount_pct,
   start_date,
   end_date,
   promotion_type

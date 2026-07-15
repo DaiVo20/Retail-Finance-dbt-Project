@@ -16,6 +16,6 @@ select
   shipping_address,
   shipping_city,
   shipping_state,
-  shipping_zip,
-  total_amount
+  cast(shipping_zip as varchar) as shipping_zip,
+  cast(total_amount as decimal(10,2)) as total_amount
 from {{ source('seeds', 'orders') }}

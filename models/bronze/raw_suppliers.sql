@@ -12,5 +12,5 @@ select
   supplier_name,
   contact_email,
   country,
-  rating
+  cast(rating as decimal(2,1)) as rating
 from {{ source('seeds', 'suppliers') }}

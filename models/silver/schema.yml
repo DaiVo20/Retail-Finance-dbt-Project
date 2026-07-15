@@ -1,0 +1,190 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned and standardized customer data
+    columns:
+      - name: customer_id
+        description: Unique customer identifier
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email address (normalized to lowercase)
+        tests:
+          - not_null
+      - name: customer_status
+        description: Current status of the customer account
+        tests:
+          - accepted_values:
+              values: ['active', 'inactive', 'suspended']
+
+  - name: stg_products
+    description: Cleaned product data with validated pricing
+    columns:
+      - name: product_id
+        description: Unique product identifier
+        tests:
+          - unique
+          - not_null
+      - name: category_id
+        description: Foreign key to categories
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_categories')
+              field: category_id
+      - name: supplier_id
+        description: Foreign key to suppliers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_suppliers')
+              field: supplier_id
+      - name: unit_price
+        description: Selling price per unit
+        tests:
+          - not_null
+      - name: product_status
+        description: Current product status
+        tests:
+          - accepted_values:
+              values: ['active', 'discontinued', 'out_of_stock']
+
+  - name: stg_orders
+    description: Cleaned order header data
+    columns:
+      - name: order_id
+        description: Unique order identifier
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_customers')
+              field: customer_id
+      - name: order_status
+        description: Current order status
+        tests:
+          - accepted_values:
+              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
+      - name: total_amount
+        description: Total order amount
+        tests:
+          - not_null
+
+  - name: stg_order_items
+    description: Cleaned order line items
+    columns:
+      - name: order_item_id
+        description: Unique order item identifier
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to orders
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_orders')
+              field: order_id
+      - name: product_id
+        description: Foreign key to products
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_products')
+              field: product_id
+      - name: quantity
+        description: Quantity ordered
+        tests:
+          - not_null
+
+  - name: stg_inventory_snapshots
+    description: Cleaned inventory snapshot data
+    columns:
+      - name: snapshot_id
+        description: Unique snapshot identifier
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: Foreign key to products
+        tests:
+          - not_null
+          - relationships:
+              to: ref('raw_products')
+              field: product_id
+
+  - name: stg_promotions
+    description: Cleaned promotion data
+    columns:
+      - name: promotion_id
+        description: Unique promotion identifier
+        tests:
+          - unique
+          - not_null
+      - name: discount_percentage
+        description: Discount percentage (0-100)
+        tests:
+          - not_null
+      - name: promotion_status
+        description: Current promotion status
+        tests:
+          - accepted_values:
+              values: ['active', 'scheduled', 'expired', 'cancelled']
+
+  - name: dim_categories
+    description: Type 1 dimension for product categories
+    columns:
+      - name: category_id
+        description: Unique category identifier
+        tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Category name
+        tests:
+          - not_null
+
+  - name: dim_regions
+    description: Type 1 dimension for geographic regions
+    columns:
+      - name: region_id
+        description: Unique region identifier
+        tests:
+          - unique
+          - not_null
+      - name: region_name
+        description: Region name
+        tests:
+          - not_null
+
+  - name: dim_payment_methods
+    description: Type 1 dimension for payment methods
+    columns:
+      - name: payment_method_id
+        description: Unique payment method identifier
+        tests:
+          - unique
+          - not_null
+      - name: payment_method_name
+        description: Payment method name
+        tests:
+          - not_null
+
+  - name: dim_suppliers
+    description: Type 1 dimension for product suppliers
+    columns:
+      - name: supplier_id
+        description: Unique supplier identifier
+        tests:
+          - unique
+          - not_null
+      - name: supplier_name
+        description: Supplier name
+        tests:
+          - not_null

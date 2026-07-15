@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: bronze_customers
+  - name: raw_customers
     description: Raw customer data from seed
     config:
       contract:
@@ -52,7 +52,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_regions')
+              to: ref('raw_regions')
               field: region_id
       - name: registration_date
         data_type: date
@@ -63,7 +63,7 @@ models:
       - name: customer_segment
         data_type: varchar
 
-  - name: bronze_products
+  - name: raw_products
     description: Raw product catalog from seed
     config:
       contract:
@@ -91,7 +91,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_categories')
+              to: ref('raw_categories')
               field: category_id
       - name: supplier_id
         data_type: integer
@@ -100,7 +100,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_suppliers')
+              to: ref('raw_suppliers')
               field: supplier_id
       - name: unit_price
         data_type: decimal(10,2)
@@ -122,7 +122,7 @@ models:
           - unique
           - not_null
 
-  - name: bronze_categories
+  - name: raw_categories
     description: Raw product category hierarchy from seed
     config:
       contract:
@@ -147,7 +147,7 @@ models:
         data_type: integer
         description: Self-referencing foreign key for hierarchy
 
-  - name: bronze_suppliers
+  - name: raw_suppliers
     description: Raw supplier information from seed
     config:
       contract:
@@ -183,7 +183,7 @@ models:
       - name: rating
         data_type: decimal(2,1)
 
-  - name: bronze_regions
+  - name: raw_regions
     description: Raw geographic regions from seed
     config:
       contract:
@@ -211,7 +211,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_payment_methods
+  - name: raw_payment_methods
     description: Raw payment method definitions from seed
     config:
       contract:
@@ -239,7 +239,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_orders
+  - name: raw_orders
     description: Raw order transactions from seed
     config:
       contract:
@@ -261,7 +261,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_customers')
+              to: ref('raw_customers')
               field: customer_id
       - name: order_date
         data_type: date
@@ -284,7 +284,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_payment_methods')
+              to: ref('raw_payment_methods')
               field: payment_method_id
       - name: shipping_address
         data_type: varchar
@@ -301,7 +301,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_order_items
+  - name: raw_order_items
     description: Raw order line items from seed
     config:
       contract:
@@ -323,7 +323,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_orders')
+              to: ref('raw_orders')
               field: order_id
       - name: product_id
         data_type: integer
@@ -332,7 +332,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_products')
+              to: ref('raw_products')
               field: product_id
       - name: quantity
         data_type: integer
@@ -359,7 +359,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_inventory_snapshots
+  - name: raw_inventory_snapshots
     description: Raw inventory snapshots from seed
     config:
       contract:
@@ -381,7 +381,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_products')
+              to: ref('raw_products')
               field: product_id
       - name: snapshot_date
         data_type: date
@@ -408,7 +408,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_promotions
+  - name: raw_promotions
     description: Raw promotional campaigns from seed
     config:
       contract:
@@ -454,7 +454,7 @@ models:
         tests:
           - not_null
 
-  - name: bronze_promotion_products
+  - name: raw_promotion_products
     description: Raw promotion-product mappings from seed
     config:
       contract:
@@ -467,7 +467,7 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_promotions')
+              to: ref('raw_promotions')
               field: promotion_id
       - name: product_id
         data_type: integer
@@ -476,5 +476,5 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('bronze_products')
+              to: ref('raw_products')
               field: product_id

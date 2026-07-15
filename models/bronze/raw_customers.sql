@@ -16,7 +16,7 @@ select
   address,
   city,
   state,
-  zip_code,
+  cast(zip_code as varchar) as zip_code,
   region_id,
   registration_date,
   customer_segment

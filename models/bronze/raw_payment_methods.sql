@@ -10,5 +10,5 @@
 select
   payment_method_id,
   method_name,
-  processing_fee_pct
+  cast(processing_fee_pct as decimal(4,2)) as processing_fee_pct
 from {{ source('seeds', 'payment_methods') }}
