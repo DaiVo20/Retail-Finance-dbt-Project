@@ -11,7 +11,7 @@ with source as (
 final as (
     select
         payment_method_id,
-        trim(method_name) as method_name,
+        trim(method_name) as payment_method_name,
         processing_fee_pct
     from source
 )

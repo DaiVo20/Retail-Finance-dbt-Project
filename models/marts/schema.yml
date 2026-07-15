@@ -1,0 +1,313 @@
+version: 2
+
+models:
+  - name: customer_lifetime_value
+    description: >
+      Customer Lifetime Value (CLV) analysis providing comprehensive customer value metrics.
+      Tracks total spend, purchase frequency, average order values, and customer engagement.
+      Used for customer segmentation, retention strategies, and marketing campaign targeting.
+    columns:
+      - name: customer_id
+        description: Unique customer identifier (primary key)
+        tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Customer first name
+      - name: last_name
+        description: Customer last name
+      - name: email
+        description: Customer email address
+      - name: customer_segment
+        description: Customer segmentation tier from source data
+      - name: registration_date
+        description: Date customer registered with the platform
+      - name: total_orders
+        description: Total count of completed orders (excludes cancelled)
+      - name: total_spend
+        description: Lifetime total revenue from customer (sum of all order amounts)
+        tests:
+          - not_null
+      - name: avg_order_value
+        description: Average order value across all customer orders
+      - name: first_order_date
+        description: Date of customer's first order
+      - name: last_order_date
+        description: Date of customer's most recent order
+      - name: days_since_registration
+        description: Number of days since customer registration
+      - name: active_days
+        description: Days between first and last order (customer lifespan)
+      - name: avg_orders_per_month
+        description: Average monthly order frequency calculated from active days
+      - name: customer_value_tier
+        description: >
+          Customer value segmentation: High Value (≥$1000), Medium Value (≥$500),
+          Low Value (≥$100), Minimal Value (<$100)
+      - name: days_since_last_order
+        description: Recency metric - days elapsed since last order
+      - name: recency_status
+        description: >
+          Customer engagement status: Never Ordered, Active (≤30 days),
+          At Risk (31-90 days), Churned (>90 days)
+
+  - name: product_performance
+    description: >
+      Product performance analysis with revenue, profit, and sales velocity metrics.
+      Includes product rankings and performance tiers for inventory and merchandising decisions.
+      Essential for product portfolio optimization and supplier negotiations.
+    columns:
+      - name: product_id
+        description: Unique product identifier (primary key)
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Product name
+      - name: sku
+        description: Stock Keeping Unit code
+      - name: category_name
+        description: Product category
+      - name: supplier_name
+        description: Product supplier
+      - name: unit_price
+        description: Current retail price per unit
+      - name: cost_price
+        description: Cost of goods per unit
+      - name: total_units_sold
+        description: Total quantity sold across all orders
+      - name: total_revenue
+        description: Total gross revenue generated (excludes discounts)
+      - name: total_discounts_given
+        description: Total discount amounts applied to this product
+      - name: total_cost
+        description: Total cost of goods sold (COGS)
+      - name: total_profit
+        description: Total gross profit (revenue - COGS)
+      - name: days_with_sales
+        description: Number of unique days with at least one sale
+      - name: avg_quantity_per_order
+        description: Average units per order
+      - name: profit_margin_pct
+        description: Profit margin percentage = (profit / revenue) × 100
+      - name: markup_pct
+        description: Markup percentage = ((unit_price - cost_price) / cost_price) × 100
+      - name: discount_penetration_pct
+        description: Percentage of gross revenue given as discounts
+      - name: avg_daily_revenue
+        description: Average revenue per day with sales
+      - name: revenue_rank
+        description: Product ranking by total revenue (1 = highest)
+      - name: units_sold_rank
+        description: Product ranking by total units sold (1 = highest)
+      - name: profit_rank
+        description: Product ranking by total profit (1 = highest)
+      - name: performance_tier
+        description: >
+          Performance classification: Top Performer (≥$5000), Strong Performer (≥$2000),
+          Average Performer (≥$500), Low Performer (>$0), No Sales
+
+  - name: monthly_revenue_summary
+    description: >
+      Monthly revenue trends and growth analysis for executive reporting and forecasting.
+      Tracks month-over-month changes, cumulative performance, and rolling averages.
+      Primary source for board presentations and financial planning.
+    columns:
+      - name: order_month
+        description: First day of the month (primary key)
+        tests:
+          - unique
+          - not_null
+      - name: total_orders
+        description: Count of completed orders in the month
+      - name: unique_customers
+        description: Count of distinct customers who placed orders
+      - name: total_revenue
+        description: Total revenue for the month
+      - name: avg_order_value
+        description: Average order value for the month
+      - name: min_order_value
+        description: Minimum order value in the month
+      - name: max_order_value
+        description: Maximum order value in the month
+      - name: avg_orders_per_customer
+        description: Average orders per unique customer in the month
+      - name: prev_month_revenue
+        description: Previous month's revenue (for comparison)
+      - name: prev_month_orders
+        description: Previous month's order count
+      - name: prev_month_customers
+        description: Previous month's unique customer count
+      - name: revenue_growth_pct
+        description: Month-over-month revenue growth percentage
+      - name: revenue_change_amount
+        description: Absolute revenue change from previous month
+      - name: orders_growth_pct
+        description: Month-over-month order volume growth percentage
+      - name: customers_growth_pct
+        description: Month-over-month unique customer growth percentage
+      - name: aov_growth_pct
+        description: Month-over-month average order value growth percentage
+      - name: cumulative_revenue
+        description: Cumulative revenue from first month to current month
+      - name: cumulative_orders
+        description: Cumulative order count from first month to current month
+      - name: revenue_3month_avg
+        description: 3-month rolling average revenue (includes current month)
+      - name: orders_3month_avg
+        description: 3-month rolling average order count
+      - name: revenue_trend
+        description: >
+          Trend indicator: First Month, Growth (revenue increased),
+          Flat (no change), Decline (revenue decreased)
+      - name: performance_rating
+        description: >
+          Monthly performance rating: Excellent (≥$50k), Good (≥$30k),
+          Fair (≥$15k), Needs Improvement (<$15k)
+
+  - name: inventory_turnover
+    description: >
+      Inventory turnover and stock health analysis for operations and procurement teams.
+      Calculates turnover ratios, days of inventory, and reorder recommendations.
+      Critical for working capital optimization and preventing stockouts.
+    columns:
+      - name: product_id
+        description: Unique product identifier (primary key)
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Product name
+      - name: sku
+        description: Stock Keeping Unit code
+      - name: category_name
+        description: Product category
+      - name: unit_price
+        description: Current retail price per unit
+      - name: cost_price
+        description: Cost of goods per unit
+      - name: current_stock_qty
+        description: Current quantity on hand (latest snapshot)
+      - name: reorder_point
+        description: Inventory level triggering reorder
+      - name: reorder_quantity
+        description: Standard quantity to order when restocking
+      - name: last_snapshot_date
+        description: Date of latest inventory snapshot
+      - name: total_units_sold
+        description: Total units sold to date
+      - name: days_with_sales
+        description: Number of days with recorded sales
+      - name: first_sale_date
+        description: Date of first recorded sale
+      - name: last_sale_date
+        description: Date of most recent sale
+      - name: inventory_value_at_cost
+        description: Current inventory value at cost price
+      - name: inventory_value_at_retail
+        description: Current inventory value at retail price
+      - name: avg_units_sold_per_day
+        description: Average daily sales velocity
+      - name: inventory_turnover_ratio
+        description: >
+          Turnover ratio = total units sold / current stock.
+          Higher ratio indicates faster moving inventory.
+      - name: days_of_inventory_on_hand
+        description: >
+          Days of supply remaining at current sales velocity.
+          Calculated as current stock / daily sales rate.
+      - name: stock_to_sales_ratio
+        description: Ratio of current stock to historical sales rate
+      - name: stock_status
+        description: >
+          Stock status indicator: Out of Stock, Reorder Now (at/below reorder point),
+          Monitor Closely (approaching reorder point), Adequate Stock
+      - name: turnover_tier
+        description: >
+          Turnover performance classification: Very High (≥10x), High (≥5x),
+          Moderate (≥2x), Low (≥1x), Very Low (<1x), No Movement
+      - name: days_since_last_sale
+        description: Days elapsed since last sale (freshness indicator)
+      - name: inventory_health_score
+        description: >
+          Overall inventory health score (0-100). Based on turnover ratio.
+          100 = very high turnover, 0 = out of stock.
+
+  - name: promotion_effectiveness
+    description: >
+      Promotion effectiveness analysis measuring ROI, sales lift, and customer engagement.
+      Compares promoted performance against baseline to quantify incremental impact.
+      Used for marketing budget allocation and promotion strategy optimization.
+    columns:
+      - name: promotion_id
+        description: Unique promotion identifier (primary key)
+        tests:
+          - unique
+          - not_null
+      - name: promotion_name
+        description: Promotion name/campaign title
+      - name: promotion_type
+        description: Type of promotion (e.g., percentage off, BOGO)
+      - name: discount_percentage
+        description: Discount percentage offered
+      - name: start_date
+        description: Promotion start date
+      - name: end_date
+        description: Promotion end date
+      - name: promotion_duration_days
+        description: Duration of promotion in days
+      - name: promoted_units_sold
+        description: Total units sold during promotion period
+      - name: promoted_gross_revenue
+        description: Gross revenue during promotion (before discounts)
+      - name: total_discount_amount
+        description: Total discount value given during promotion
+      - name: promoted_order_count
+        description: Number of orders during promotion
+      - name: unique_customers_reached
+        description: Count of unique customers purchasing during promotion
+      - name: promoted_net_revenue
+        description: Net revenue after discounts (gross - discounts)
+      - name: baseline_revenue
+        description: >
+          Expected revenue without promotion based on 30-day pre-promotion baseline.
+          Normalized to promotion duration.
+      - name: baseline_units
+        description: Expected units sold without promotion (baseline)
+      - name: incremental_revenue
+        description: Additional revenue attributable to promotion (promoted - baseline)
+      - name: incremental_units
+        description: Additional units sold attributable to promotion
+      - name: revenue_lift_pct
+        description: >
+          Revenue lift percentage = ((promoted - baseline) / baseline) × 100.
+          Shows percentage increase over baseline.
+      - name: units_lift_pct
+        description: Unit sales lift percentage over baseline
+      - name: total_cost_of_goods
+        description: Total cost of goods sold during promotion
+      - name: net_profit
+        description: Net profit = (net revenue) - COGS
+      - name: promotion_roi_pct
+        description: >
+          Return on investment = (net profit / discount cost) × 100.
+          Measures profitability relative to discount investment.
+      - name: promotion_profit_margin_pct
+        description: Profit margin during promotion = (net profit / gross revenue) × 100
+      - name: avg_discount_per_order
+        description: Average discount amount per order
+      - name: avg_order_value
+        description: Average gross order value during promotion
+      - name: cost_per_customer
+        description: Customer acquisition cost = discount amount / customers reached
+      - name: effectiveness_rating
+        description: >
+          Overall effectiveness: Highly Effective (≥50% lift), Effective (≥25% lift),
+          Moderately Effective (≥10% lift), Marginally Effective (<10% lift),
+          Underperforming (negative lift)
+      - name: roi_rating
+        description: >
+          ROI classification: Excellent ROI (≥200%), Good ROI (≥100%),
+          Positive ROI (≥0%), Negative ROI (<0%)
+      - name: promotion_status
+        description: Current status - Scheduled, Active, or Completed

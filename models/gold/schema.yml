@@ -1,0 +1,379 @@
+version: 2
+
+models:
+  # Dimensions
+  - name: dim_categories
+    description: Type 1 dimension for product categories
+    columns:
+      - name: category_id
+        description: Unique category identifier
+        tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Category name
+        tests:
+          - not_null
+
+  - name: dim_regions
+    description: Type 1 dimension for geographic regions
+    columns:
+      - name: region_id
+        description: Unique region identifier
+        tests:
+          - unique
+          - not_null
+      - name: region_name
+        description: Region name
+        tests:
+          - not_null
+
+  - name: dim_payment_methods
+    description: Type 1 dimension for payment methods
+    columns:
+      - name: payment_method_id
+        description: Unique payment method identifier
+        tests:
+          - unique
+          - not_null
+      - name: payment_method_name
+        description: Payment method name
+        tests:
+          - not_null
+
+  - name: dim_suppliers
+    description: Type 1 dimension for product suppliers
+    columns:
+      - name: supplier_id
+        description: Unique supplier identifier
+        tests:
+          - unique
+          - not_null
+      - name: supplier_name
+        description: Supplier name
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: Enriched customer dimension with regional information
+    config:
+      materialized: table
+    columns:
+      - name: customer_key
+        description: MD5 surrogate key for the customer dimension
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural key - unique customer identifier
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: first_name
+        description: Customer first name
+      - name: last_name
+        description: Customer last name
+      - name: email
+        description: Customer email address (normalized)
+        tests:
+          - not_null
+      - name: phone
+        description: Customer phone number
+      - name: address
+        description: Customer street address
+      - name: city
+        description: Customer city
+      - name: state
+        description: Customer state/province
+      - name: zip_code
+        description: Customer postal code
+      - name: customer_segment
+        description: Customer segmentation category
+      - name: registration_date
+        description: Date when customer registered
+        tests:
+          - not_null
+      - name: region_id
+        description: Foreign key to region dimension
+        tests:
+          - relationships:
+              to: ref('dim_regions')
+              field: region_id
+      - name: region_name
+        description: Name of the customer's region
+      - name: region_country
+        description: Country associated with the customer's region
+
+  - name: dim_products
+    description: Denormalized product dimension with category and supplier details
+    config:
+      materialized: table
+    columns:
+      - name: product_key
+        description: MD5 surrogate key for the product dimension
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: Natural key - unique product identifier
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: product_name
+        description: Product name
+        tests:
+          - not_null
+      - name: sku
+        description: Stock keeping unit code
+      - name: unit_price
+        description: Current selling price per unit
+        tests:
+          - not_null
+      - name: cost_price
+        description: Cost price per unit
+        tests:
+          - not_null
+      - name: profit_margin
+        description: Calculated profit margin (unit_price - cost_price)
+      - name: category_id
+        description: Foreign key to category dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_categories')
+              field: category_id
+      - name: category_name
+        description: Product category name
+      - name: parent_category_id
+        description: Parent category identifier for hierarchical categories
+      - name: supplier_id
+        description: Foreign key to supplier dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_suppliers')
+              field: supplier_id
+      - name: supplier_name
+        description: Supplier company name
+      - name: supplier_contact_email
+        description: Supplier contact email address
+      - name: supplier_country
+        description: Country where supplier is located
+      - name: supplier_rating
+        description: Supplier quality rating
+
+  # Facts
+  - name: fct_orders
+    description: Order-level fact table with microbatch incremental processing
+    config:
+      materialized: incremental
+      incremental_strategy: microbatch
+      event_time: order_date
+      batch_size: day
+      lookback: 0
+      unique_key: order_key
+    columns:
+      - name: order_key
+        description: MD5 surrogate key for the order
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Natural key - unique order identifier
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: order_date
+        description: Date when the order was placed (partition key)
+        tests:
+          - not_null
+      - name: order_status
+        description: Current status of the order
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
+      - name: customer_key
+        description: Foreign key to customer dimension
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: customer_id
+        description: Natural key reference to customer
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: payment_method_id
+        description: Foreign key to payment method dimension
+        tests:
+          - relationships:
+              to: ref('dim_payment_methods')
+              field: payment_method_id
+      - name: payment_method_name
+        description: Name of the payment method used
+      - name: shipping_address
+        description: Shipping street address
+      - name: shipping_city
+        description: Shipping city
+      - name: shipping_state
+        description: Shipping state/province
+      - name: shipping_zip
+        description: Shipping postal code
+      - name: total_amount
+        description: Total order amount including all items
+        tests:
+          - not_null
+
+  - name: fct_order_items
+    description: Line item-level fact table with microbatch incremental processing
+    config:
+      materialized: incremental
+      incremental_strategy: microbatch
+      event_time: order_date
+      batch_size: day
+      begin: '2024-01-01'
+      lookback: 0
+      unique_key: order_item_key
+    columns:
+      - name: order_item_key
+        description: MD5 surrogate key for the order item
+        tests:
+          - unique
+          - not_null
+      - name: order_item_id
+        description: Natural key - unique order item identifier
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_order_items')
+              field: order_item_id
+      - name: order_key
+        description: Foreign key to order fact table
+        tests:
+          - relationships:
+              to: ref('fct_orders')
+              field: order_key
+      - name: order_id
+        description: Natural key reference to order
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: order_date
+        description: Date when the order was placed (partition key)
+        tests:
+          - not_null
+      - name: product_key
+        description: Foreign key to product dimension
+        tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+      - name: product_id
+        description: Natural key reference to product
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: quantity
+        description: Quantity of product ordered
+        tests:
+          - not_null
+      - name: unit_price
+        description: Price per unit at time of order
+        tests:
+          - not_null
+      - name: discount_amount
+        description: Total discount amount applied
+      - name: line_total
+        description: Total line amount after discount
+        tests:
+          - not_null
+      - name: cost_price
+        description: Cost price per unit from product dimension
+      - name: line_cost
+        description: Total cost for the line (quantity * cost_price)
+      - name: line_profit
+        description: Calculated profit for the line (line_total - line_cost)
+
+  - name: fct_inventory_snapshot
+    description: Daily inventory snapshot fact table with microbatch incremental processing
+    config:
+      materialized: incremental
+      incremental_strategy: microbatch
+      event_time: snapshot_date
+      batch_size: day
+      lookback: 0
+      unique_key: inventory_snapshot_key
+    columns:
+      - name: inventory_snapshot_key
+        description: MD5 surrogate key for the inventory snapshot
+        tests:
+          - unique
+          - not_null
+      - name: snapshot_id
+        description: Natural key - unique snapshot identifier
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_inventory_snapshots')
+              field: snapshot_id
+      - name: snapshot_date
+        description: Date of the inventory snapshot (partition key)
+        tests:
+          - not_null
+      - name: product_key
+        description: Foreign key to product dimension
+        tests:
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+      - name: product_id
+        description: Natural key reference to product
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: quantity_on_hand
+        description: Current inventory quantity on hand
+        tests:
+          - not_null
+      - name: reorder_point
+        description: Inventory level triggering reorder
+        tests:
+          - not_null
+      - name: reorder_quantity
+        description: Quantity to order when reorder point is reached
+        tests:
+          - not_null
+      - name: needs_reorder
+        description: Boolean flag indicating if inventory needs reordering
+        tests:
+          - not_null
+      - name: inventory_value
+        description: Total value of inventory (quantity_on_hand * cost_price)
+      - name: supplier_id
+        description: Supplier ID from product dimension
+      - name: supplier_name
+        description: Supplier name from product dimension
+      - name: category_id
+        description: Category ID from product dimension
+      - name: category_name
+        description: Category name from product dimension

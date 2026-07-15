@@ -102,6 +102,12 @@ models:
         description: Quantity ordered
         tests:
           - not_null
+      - name: line_total
+        description: Total line amount
+        tests:
+          - assert_positive_amounts:
+              column_name: line_total
+              allow_zero: false
 
   - name: stg_inventory_snapshots
     description: Cleaned inventory snapshot data
@@ -136,55 +142,22 @@ models:
         tests:
           - accepted_values:
               values: ['active', 'scheduled', 'expired', 'cancelled']
+    tests:
+      - assert_valid_date_range:
+          start_date_col: start_date
+          end_date_col: end_date
 
-  - name: dim_categories
-    description: Type 1 dimension for product categories
+  - name: stg_promotions_enhanced
+    description: Enhanced promotion data demonstrating custom macros
     columns:
-      - name: category_id
-        description: Unique category identifier
+      - name: promotion_sk
+        description: Surrogate key generated using custom macro
         tests:
           - unique
           - not_null
-      - name: category_name
-        description: Category name
+      - name: discount_amount_dollars
+        description: Discount amount converted from cents using custom macro
         tests:
-          - not_null
-
-  - name: dim_regions
-    description: Type 1 dimension for geographic regions
-    columns:
-      - name: region_id
-        description: Unique region identifier
-        tests:
-          - unique
-          - not_null
-      - name: region_name
-        description: Region name
-        tests:
-          - not_null
-
-  - name: dim_payment_methods
-    description: Type 1 dimension for payment methods
-    columns:
-      - name: payment_method_id
-        description: Unique payment method identifier
-        tests:
-          - unique
-          - not_null
-      - name: payment_method_name
-        description: Payment method name
-        tests:
-          - not_null
-
-  - name: dim_suppliers
-    description: Type 1 dimension for product suppliers
-    columns:
-      - name: supplier_id
-        description: Unique supplier identifier
-        tests:
-          - unique
-          - not_null
-      - name: supplier_name
-        description: Supplier name
-        tests:
-          - not_null
+          - assert_positive_amounts:
+              column_name: discount_amount_dollars
+              allow_zero: true
