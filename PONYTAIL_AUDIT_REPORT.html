@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ponytail Audit — Retail Finance dbt</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #17223a;
+      --text: #edf2ff;
+      --muted: #9cabc8;
+      --line: #293756;
+      --cyan: #42d3ff;
+      --green: #5ee6a8;
+      --amber: #ffc766;
+      --red: #ff6f7d;
+      --violet: #a996ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, #172a4d 0, transparent 30rem),
+        radial-gradient(circle at 0% 35%, #18213d 0, transparent 24rem),
+        var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--cyan); }
+    code { color: #d7e2ff; font: 0.92em ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 64px 0 34px; }
+    .eyebrow { color: var(--cyan); font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 860px; margin: 10px 0 12px; font-size: clamp(36px, 6vw, 68px); line-height: 1.02; letter-spacing: -.045em; }
+    h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.025em; }
+    h3 { margin: 0 0 9px; font-size: 19px; }
+    p { margin: 0 0 12px; }
+    .lede { max-width: 780px; color: var(--muted); font-size: 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .pill, .severity, .tag { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    .pill { border: 1px solid var(--line); color: var(--muted); }
+    .severity.high { background: #4a1723; color: #ffadb5; }
+    .severity.medium { background: #483314; color: #ffd78d; }
+    .tag { background: #17384a; color: #8ee6ff; }
+    section { padding: 34px 0; }
+    .grid { display: grid; gap: 14px; }
+    .summary { grid-template-columns: repeat(4, 1fr); }
+    .card { background: linear-gradient(145deg, rgba(24, 35, 59, .98), rgba(15, 23, 42, .98)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 16px 45px rgba(0,0,0,.15); }
+    .metric { font-size: 34px; line-height: 1; font-weight: 850; letter-spacing: -.04em; }
+    .metric.red { color: var(--red); }
+    .metric.amber { color: var(--amber); }
+    .metric.green { color: var(--green); }
+    .label { margin-top: 9px; color: var(--muted); }
+    .note { color: var(--muted); }
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; }
+    .node { position: relative; min-height: 100px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .node:not(:last-child)::after { content: "→"; position: absolute; right: -13px; top: 34px; z-index: 2; color: var(--cyan); font-weight: 900; }
+    .node strong { display: block; color: var(--cyan); }
+    .node small { color: var(--muted); }
+    .split { border-color: #77404b; box-shadow: inset 0 0 0 1px rgba(255,111,125,.12); }
+    .flow-note { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--red); background: #261725; color: #ffd2d7; }
+    .bugs { gap: 16px; }
+    .bug-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 10px; }
+    .bug-id { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .fact { padding: 13px; border-radius: 11px; background: rgba(9, 15, 29, .58); border: 1px solid #26324e; }
+    .fact b { display: block; margin-bottom: 4px; color: var(--amber); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .bad { color: #ff9ca6; font-weight: 800; }
+    .good { color: var(--green); font-weight: 800; }
+    .audit-layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+    .finding { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .finding:last-child { border-bottom: 0; }
+    .finding p { margin: 5px 0 0; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 132px 1fr 48px; align-items: center; gap: 10px; margin: 13px 0; }
+    .bar-track { height: 12px; overflow: hidden; border-radius: 999px; background: #09101f; }
+    .bar { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+    .net { margin-top: 18px; padding: 16px; border: 1px solid #376c61; border-radius: 12px; background: #102923; color: #9af2cd; font: 800 17px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .decision { border-left: 3px solid var(--amber); }
+    .checks { grid-template-columns: 1fr 1fr; }
+    footer { padding: 34px 0 54px; color: var(--muted); }
+    @media (max-width: 820px) {
+      .summary, .facts, .checks { grid-template-columns: 1fr 1fr; }
+      .pipeline { grid-template-columns: 1fr; }
+      .node:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -17px; }
+      .audit-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .summary, .facts, .checks { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 105px 1fr 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="eyebrow">Ponytail repo audit</div>
+    <h1>Lean code. Unambiguous money.</h1>
+    <p class="lede">A read-only review of the current Retail Finance dbt working tree. Complexity findings follow the ponytail-audit scope; correctness findings are a separate business-logic pass backed by queries against the built DuckDB models.</p>
+    <div class="meta">
+      <span class="pill">2026-07-15</span>
+      <span class="pill">dbt 1.11.12</span>
+      <span class="pill">DuckDB 1.10.1</span>
+      <span class="pill">Current uncommitted tree</span>
+      <span class="pill">No source fixes applied</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap">
+      <div class="grid summary">
+        <div class="card"><div class="metric red">6</div><div class="label">confirmed business-logic defects</div></div>
+        <div class="card"><div class="metric amber">11 / 52</div><div class="label">orders with header/line revenue drift</div></div>
+        <div class="card"><div class="metric red">$680.69</div><div class="label">non-cancelled mart revenue gap</div></div>
+        <div class="card"><div class="metric green">192 / 192</div><div class="label">dbt data tests pass despite the defects</div></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="context">
+      <h2>Business context and blast radius</h2>
+      <div class="pipeline">
+        <div class="node"><strong>Seeds</strong><small>52 orders<br>84 lines<br>8 promotions</small></div>
+        <div class="node"><strong>Bronze</strong><small>typed pass-through views and contracts</small></div>
+        <div class="node"><strong>Silver</strong><small>normalization; line_total recomputed as net</small></div>
+        <div class="node split"><strong>Gold split</strong><small>order headers carry total_amount<br>lines carry net line_total</small></div>
+        <div class="node split"><strong>Marts</strong><small>finance/CLV use headers<br>product/promotion use lines</small></div>
+      </div>
+      <div class="flow-note"><b>Root context:</b> there is no enforced reconciliation between order-header totals and line totals. Downstream marts therefore disagree while every configured dbt test remains green.</div>
+    </section>
+
+    <section class="wrap" id="bugs">
+      <h2>Confirmed business-logic defects</h2>
+      <div class="grid bugs">
+        <article class="card">
+          <div class="bug-head"><span class="severity high">HIGH</span><span class="bug-id">BL-01</span><h3>Revenue has two conflicting sources of truth</h3></div>
+          <p><code>monthly_revenue_summary</code> and CLV sum order headers; product and promotion marts sum line facts. Eleven orders do not reconcile, so business totals depend on which mart is queried.</p>
+          <table>
+            <thead><tr><th>Population</th><th>Header total</th><th>Line total</th><th>Difference</th></tr></thead>
+            <tbody>
+              <tr><td>All 52 orders</td><td>$34,910.14</td><td>$35,590.83</td><td class="bad">-$680.69</td></tr>
+              <tr><td>Non-cancelled</td><td>$33,850.17</td><td>$34,530.86</td><td class="bad">-$680.69</td></tr>
+              <tr><td>Order 1049</td><td>$549.98</td><td>$1,049.99</td><td class="bad">-$500.01</td></tr>
+            </tbody>
+          </table>
+          <div class="facts">
+            <div class="fact"><b>Business effect</b>Finance, customer, and merchandising reports cannot reconcile.</div>
+            <div class="fact"><b>Minimum fix</b>Choose the authoritative amount, derive the other, and add one singular reconciliation test.</div>
+            <div class="fact"><b>Evidence</b><a href="models/marts/monthly_revenue_summary.sql">monthly_revenue_summary.sql:25</a> · <a href="models/marts/product_performance.sql">product_performance.sql:35</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bug-head"><span class="severity high">HIGH</span><span class="bug-id">BL-02</span><h3>Promotion discounts are subtracted twice</h3></div>
+          <p><code>stg_order_items.line_total</code> is already <code>quantity × unit_price − discount_amount</code>. Promotion logic labels its sum “gross” and subtracts discounts again for net revenue, profit, margin, and ROI.</p>
+          <table>
+            <thead><tr><th>Promotion 1</th><th>Reported</th><th>Correct from lines</th></tr></thead>
+            <tbody>
+              <tr><td>Gross revenue</td><td class="bad">$2,499.97</td><td class="good">$2,549.97</td></tr>
+              <tr><td>Net revenue</td><td class="bad">$2,449.97</td><td class="good">$2,499.97</td></tr>
+              <tr><td>Discount</td><td>$50.00</td><td>$50.00</td></tr>
+            </tbody>
+          </table>
+          <div class="facts">
+            <div class="fact"><b>Business effect</b>Promotion revenue, profit, margin, and ROI are understated.</div>
+            <div class="fact"><b>Minimum fix</b>Gross = <code>sum(quantity * unit_price)</code>; net = <code>sum(line_total)</code>.</div>
+            <div class="fact"><b>Evidence</b><a href="models/silver/stg_order_items.sql">stg_order_items.sql:18</a> · <a href="models/marts/promotion_effectiveness.sql">promotion_effectiveness.sql:36</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bug-head"><span class="severity high">HIGH</span><span class="bug-id">BL-03</span><h3>Promotion counts aggregate at the wrong grain</h3></div>
+          <p>Orders and customers are counted per promotion-product, then order counts are summed and customer counts use <code>max</code>. Multi-product baskets double-count orders; customers buying different products are dropped.</p>
+          <table>
+            <thead><tr><th>Promotion 1</th><th>Reported</th><th>Distinct at promotion grain</th></tr></thead>
+            <tbody><tr><td>Orders</td><td class="bad">3</td><td class="good">2</td></tr><tr><td>Customers</td><td class="bad">1</td><td class="good">2</td></tr></tbody>
+          </table>
+          <div class="facts">
+            <div class="fact"><b>Business effect</b>AOV is depressed and reach/cost-per-customer is distorted.</div>
+            <div class="fact"><b>Minimum fix</b>Aggregate <code>count(distinct order_id/customer_id)</code> once at promotion grain.</div>
+            <div class="fact"><b>Evidence</b><a href="models/marts/promotion_effectiveness.sql">promotion_effectiveness.sql:37-46, 88-89</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bug-head"><span class="severity high">HIGH</span><span class="bug-id">BL-04</span><h3>Baseline sales disappear when promoted sales are absent</h3></div>
+          <p>The baseline joins through <code>ps.product_id</code>. A promoted product with pre-period sales but no in-promotion sale has no <code>ps</code> row, so its baseline is silently excluded.</p>
+          <table>
+            <thead><tr><th>Promotion</th><th>Reported baseline</th><th>Independent inclusive baseline</th></tr></thead>
+            <tbody>
+              <tr><td>2</td><td class="bad">$21.33</td><td class="good">$130.83</td></tr>
+              <tr><td>3</td><td class="bad">$0.00</td><td class="good">$175.64</td></tr>
+              <tr><td>4</td><td class="bad">$0.00</td><td class="good">$58.66</td></tr>
+              <tr><td>8</td><td class="bad">$50.00</td><td class="good">$897.59</td></tr>
+            </tbody>
+          </table>
+          <div class="facts">
+            <div class="fact"><b>Business effect</b>Failed campaigns can look like new launches; lift is inflated or null.</div>
+            <div class="fact"><b>Minimum fix</b>Build the promotion-product spine first; left-join promoted and baseline aggregates independently.</div>
+            <div class="fact"><b>Evidence</b><a href="models/marts/promotion_effectiveness.sql">promotion_effectiveness.sql:84</a></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bug-head"><span class="severity medium">MEDIUM</span><span class="bug-id">BL-05</span><h3>Promotion duration excludes the end date</h3></div>
+          <p>Sales use inclusive <code>between start_date and end_date</code>, but duration uses <code>datediff</code> without <code>+ 1</code>. Every campaign is one day short; a one-day campaign becomes zero days.</p>
+          <div class="facts">
+            <div class="fact"><b>Evidence</b>Promotion 1 reports 14 days for 2026-01-01 through 2026-01-15; the inclusive duration is 15.</div>
+            <div class="fact"><b>Business effect</b>Projected baseline and duration-dependent metrics are understated.</div>
+            <div class="fact"><b>Minimum fix</b><code>datediff('day', start_date, end_date) + 1</code>.</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="bug-head"><span class="severity high">HIGH</span><span class="bug-id">BL-06</span><h3>Inventory “daily” velocity uses only days with a sale</h3></div>
+          <p>Dividing units by active sale dates ignores zero-sale days. That inflates velocity and understates days of inventory, directly affecting replenishment decisions.</p>
+          <table>
+            <thead><tr><th>Product</th><th>Units</th><th>Active / elapsed days</th><th>Model / elapsed velocity</th></tr></thead>
+            <tbody>
+              <tr><td>18</td><td>3</td><td>3 / 141</td><td class="bad">1.00 / 0.02</td></tr>
+              <tr><td>12</td><td>10</td><td>2 / 64</td><td class="bad">5.00 / 0.16</td></tr>
+            </tbody>
+          </table>
+          <div class="facts">
+            <div class="fact"><b>Business effect</b>Slow movers look healthy; reorder timing can be dangerously late.</div>
+            <div class="fact"><b>Minimum fix</b>Define a fixed analysis window or divide by inclusive elapsed calendar days.</div>
+            <div class="fact"><b>Evidence</b><a href="models/marts/inventory_turnover.sql">inventory_turnover.sql:14, 88-106</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" id="audit">
+      <h2>Ranked ponytail complexity cuts</h2>
+      <div class="audit-layout">
+        <div class="card">
+          <div class="finding"><span class="tag">yagni:</span> Drop four dbt packages and the MD5 surrogate keys over already-unique integer IDs; keep natural keys in this current-state Type 1 demo. <p><code>packages.yml</code>, <code>package-lock.yml</code>, gold models.</p></div>
+          <div class="finding"><span class="tag">shrink:</span> Remove all 31 per-model materialization blocks; folder defaults already set them, and bronze contracts are already in YAML. <p>About 208 lines. <code>dbt_project.yml</code>, <code>models/**/*.sql</code>.</p></div>
+          <div class="finding"><span class="tag">shrink:</span> Collapse 22 pass-through input CTEs and 15 terminal <code>select * from final/cleaned</code> wrappers into direct selects. <p>About 120 lines. <code>models/silver</code>, <code>models/gold</code>.</p></div>
+          <div class="finding"><span class="tag">delete:</span> Delete the 81-line analysis that duplicates the CLV and monthly revenue marts and has no downstream consumer. <p><code>analyses/revenue_analysis.sql</code>.</p></div>
+          <div class="finding"><span class="tag">shrink:</span> Replace snapshot and generic-test tutorial essays with one-line intent comments. <p>About 89 lines. <code>snapshots/*.sql</code>, <code>tests/generic/*.sql</code>.</p></div>
+          <div class="finding"><span class="tag">delete:</span> Remove decorative run hooks; dbt already reports invocation, status, counts, and timing. <p>15 lines. <code>dbt_project.yml:18-32</code>.</p></div>
+          <div class="finding"><span class="tag">delete:</span> Remove the unused “Hello” Python entry point and persisted-model final ordering. Consumers own presentation order. <p><code>main.py</code>, five mart SQL files.</p></div>
+          <div class="net">net: -560 lines, -4 deps possible.</div>
+        </div>
+        <div class="card">
+          <h3>Estimated removable lines</h3>
+          <p class="note">Non-overlapping, conservative source estimate.</p>
+          <div class="bar-row"><span>Model config</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><b>208</b></div>
+          <div class="bar-row"><span>CTE wrappers</span><div class="bar-track"><div class="bar" style="width:58%"></div></div><b>120</b></div>
+          <div class="bar-row"><span>Comment essays</span><div class="bar-track"><div class="bar" style="width:43%"></div></div><b>89</b></div>
+          <div class="bar-row"><span>Dup analysis</span><div class="bar-track"><div class="bar" style="width:39%"></div></div><b>81</b></div>
+          <div class="bar-row"><span>Deps + keys</span><div class="bar-track"><div class="bar" style="width:17%"></div></div><b>36</b></div>
+          <div class="bar-row"><span>Hooks/stubs</span><div class="bar-track"><div class="bar" style="width:13%"></div></div><b>26</b></div>
+          <p class="note">The bronze layer is not counted as removable: the README explicitly defines this repository as a medallion-style demonstration.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="decisions">
+      <h2>Business decisions, not confirmed bugs</h2>
+      <div class="grid checks">
+        <div class="card decision"><h3>Revenue recognition status</h3><p>“Completed orders” currently means every status except cancelled, including 3 shipped orders worth $2,419.93. Confirm whether finance recognizes at ship or delivery before changing it.</p></div>
+        <div class="card decision"><h3>Known simplifications</h3><p>Current stock substitutes for average inventory, and promotion cost-per-customer assumes every reached customer is new. Both ceilings are already marked with <code>ponytail:</code> comments; keep until the demo needs production semantics.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="validation">
+      <h2>Validation and scope</h2>
+      <div class="grid checks">
+        <div class="card"><h3>Executed</h3><p><code>uv run dbt build --profiles-dir . --no-partial-parse</code></p><p class="good">PASS=248 · WARN=0 · ERROR=0 · SKIP=0</p></div>
+        <div class="card"><h3>Reviewed</h3><p>Project config, packages, 31 models, 3 snapshots, 192 configured data tests, 11 seeds, macros, and the analysis. Generated package code, virtual environments, logs, and prior report artifacts were excluded.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">Generated as a standalone, dependency-free HTML report. Existing project files were not modified.</footer>
+</body>
+</html>
