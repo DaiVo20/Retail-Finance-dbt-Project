@@ -1,0 +1,44 @@
+version: 2
+
+unit_tests:
+  - name: promotion_metrics_use_campaign_grain
+    model: promotion_effectiveness
+    given:
+      - input: ref('raw_promotion_products')
+        rows:
+          - {promotion_id: 1, product_id: 10}
+          - {promotion_id: 1, product_id: 20}
+          - {promotion_id: 1, product_id: 30}
+      - input: ref('stg_promotions')
+        rows:
+          - {promotion_id: 1, promotion_name: Winter Sale, promotion_type: percentage, discount_percentage: 10, start_date: '2024-01-01', end_date: '2024-01-03'}
+      - input: ref('fct_order_items')
+        rows:
+          - {order_id: 1, product_id: 10, quantity: 1, discount_amount: 10, line_total: 90}
+          - {order_id: 2, product_id: 10, quantity: 1, discount_amount: 20, line_total: 180}
+          - {order_id: 1, product_id: 20, quantity: 1, discount_amount: 5, line_total: 45}
+          - {order_id: 3, product_id: 20, quantity: 1, discount_amount: 30, line_total: 270}
+          - {order_id: 4, product_id: 30, quantity: 1, discount_amount: 0, line_total: 300}
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 1, customer_id: 100, order_date: '2024-01-01', order_status: completed}
+          - {order_id: 2, customer_id: 200, order_date: '2024-01-02', order_status: completed}
+          - {order_id: 3, customer_id: 300, order_date: '2024-01-03', order_status: completed}
+          - {order_id: 4, customer_id: 400, order_date: '2023-12-15', order_status: completed}
+      - input: ref('dim_products')
+        rows:
+          - {product_id: 10, cost_price: 40}
+          - {product_id: 20, cost_price: 20}
+          - {product_id: 30, cost_price: 100}
+    expect:
+      rows:
+        - promotion_id: 1
+          promotion_duration_days: 3
+          promoted_gross_revenue: 650
+          total_discount_amount: 65
+          promoted_order_count: 3
+          unique_customers_reached: 3
+          promoted_net_revenue: 585
+          baseline_revenue: 30
+          incremental_revenue: 555
+          revenue_lift_pct: 1850

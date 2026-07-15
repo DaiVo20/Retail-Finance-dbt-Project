@@ -7,13 +7,22 @@
 -- Monthly Revenue Summary
 -- Business metrics: monthly revenue trends, order volumes, growth rates, average order values
 
-with monthly_orders as (
+with order_revenue as (
+    select
+        order_id,
+        sum(line_total) as order_revenue
+    from {{ ref('fct_order_items') }}
+    group by order_id
+),
+
+monthly_orders as (
     select
         date_trunc('month', o.order_date) as order_month,
         o.order_id,
-        o.total_amount,
+        r.order_revenue,
         o.customer_id
     from {{ ref('fct_orders') }} o
+    inner join order_revenue r on o.order_id = r.order_id
     where o.order_status not in ('cancelled')
 ),
 
@@ -22,10 +31,10 @@ monthly_aggregates as (
         order_month,
         count(distinct order_id) as total_orders,
         count(distinct customer_id) as unique_customers,
-        sum(total_amount) as total_revenue,
-        avg(total_amount) as avg_order_value,
-        min(total_amount) as min_order_value,
-        max(total_amount) as max_order_value
+        sum(order_revenue) as total_revenue,
+        avg(order_revenue) as avg_order_value,
+        min(order_revenue) as min_order_value,
+        max(order_revenue) as max_order_value
     from monthly_orders
     group by order_month
 ),

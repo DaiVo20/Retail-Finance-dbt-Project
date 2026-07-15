@@ -1,7 +1,7 @@
 [project]
 name = "retail-finance-dbt-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "Retail finance analytics engineering portfolio built with dbt and DuckDB"
 requires-python = ">=3.10"
 dependencies = [
     "dbt-core>=1.11.12",

@@ -7,13 +7,22 @@
 -- Customer Lifetime Value (CLV) Analysis
 -- Business metrics: total spend, order frequency, average order value, customer tenure
 
-with customer_orders as (
+with order_revenue as (
+    select
+        order_id,
+        sum(line_total) as order_revenue
+    from {{ ref('fct_order_items') }}
+    group by order_id
+),
+
+customer_orders as (
     select
         o.customer_id,
         o.order_id,
         o.order_date,
-        o.total_amount
+        r.order_revenue
     from {{ ref('fct_orders') }} o
+    inner join order_revenue r on o.order_id = r.order_id
     where o.order_status not in ('cancelled')
 ),
 
@@ -28,8 +37,8 @@ customer_metrics as (
 
         -- Order metrics
         count(co.order_id) as total_orders,
-        coalesce(sum(co.total_amount), 0) as total_spend,
-        coalesce(avg(co.total_amount), 0) as avg_order_value,
+        coalesce(sum(co.order_revenue), 0) as total_spend,
+        coalesce(avg(co.order_revenue), 0) as avg_order_value,
 
         -- Date metrics
         min(co.order_date) as first_order_date,

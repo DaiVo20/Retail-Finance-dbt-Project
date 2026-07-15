@@ -12,6 +12,7 @@ with product_sales as (
         oi.product_id,
         sum(oi.quantity) as total_units_sold,
         count(distinct oi.order_date) as days_with_sales,
+        datediff('day', min(oi.order_date), max(oi.order_date)) + 1 as elapsed_sales_days,
         min(oi.order_date) as first_sale_date,
         max(oi.order_date) as last_sale_date
     from {{ ref('fct_order_items') }} oi
@@ -56,6 +57,7 @@ product_inventory_metrics as (
         -- Sales data
         coalesce(ps.total_units_sold, 0) as total_units_sold,
         coalesce(ps.days_with_sales, 0) as days_with_sales,
+        coalesce(ps.elapsed_sales_days, 0) as elapsed_sales_days,
         ps.first_sale_date,
         ps.last_sale_date
 
@@ -81,6 +83,7 @@ select
     -- Sales metrics
     total_units_sold,
     days_with_sales,
+    elapsed_sales_days,
     first_sale_date,
     last_sale_date,
 
@@ -90,8 +93,8 @@ select
 
     -- Sales velocity (units per day)
     case
-        when days_with_sales > 0
-        then round(cast(total_units_sold as decimal) / days_with_sales, 2)
+        when elapsed_sales_days > 0
+        then round(cast(total_units_sold as decimal) / elapsed_sales_days, 2)
         else 0
     end as avg_units_sold_per_day,
 
@@ -105,15 +108,15 @@ select
 
     -- Days of inventory on hand = current stock / daily sales rate
     case
-        when total_units_sold > 0 and days_with_sales > 0
-        then round(current_stock_qty / (cast(total_units_sold as decimal) / days_with_sales), 1)
+        when total_units_sold > 0 and elapsed_sales_days > 0
+        then round(current_stock_qty / (cast(total_units_sold as decimal) / elapsed_sales_days), 1)
         else null
     end as days_of_inventory_on_hand,
 
     -- Stock-to-sales ratio (how many days of sales are covered by current stock)
     case
-        when days_with_sales > 0 and total_units_sold > 0
-        then round((current_stock_qty * days_with_sales) / cast(total_units_sold as decimal), 1)
+        when elapsed_sales_days > 0 and total_units_sold > 0
+        then round((current_stock_qty * elapsed_sales_days) / cast(total_units_sold as decimal), 1)
         else null
     end as stock_to_sales_ratio,
 

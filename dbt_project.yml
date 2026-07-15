@@ -15,27 +15,7 @@ clean-targets:
   - "dbt_packages"
   - "logs"
 
-# Execution hooks for logging and metrics
-on-run-start:
-  - "{{ log('========================================', info=true) }}"
-  - "{{ log('Starting dbt run: ' ~ invocation_id, info=true) }}"
-  - "{{ log('Run started at: ' ~ run_started_at, info=true) }}"
-  - "{{ log('Target: ' ~ target.name ~ ' | Schema: ' ~ target.schema, info=true) }}"
-  - "{{ log('========================================', info=true) }}"
-
-on-run-end:
-  - "{{ log('========================================', info=true) }}"
-  - "{{ log('dbt run completed: ' ~ invocation_id, info=true) }}"
-  - "{{ log('Models run: ' ~ (results | selectattr('status', 'equalto', 'success') | list | length), info=true) }}"
-  - "{{ log('Models failed: ' ~ (results | selectattr('status', 'equalto', 'error') | list | length), info=true) }}"
-  - "{{ log('Models skipped: ' ~ (results | selectattr('status', 'equalto', 'skipped') | list | length), info=true) }}"
-  - "{{ log('========================================', info=true) }}"
-
 models:
-  elementary:
-    +enabled: false
-  dbt_artifacts:
-    +enabled: false
   retail_finance:
     bronze:
       +materialized: view

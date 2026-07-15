@@ -50,19 +50,28 @@ uv run dbt docs generate --profiles-dir .
 
 Coverage includes built-in generic tests, project generic tests for amount and
 date rules, and a singular test that prevents multiple current records per
-snapshot natural key.
+snapshot natural key. Focused unit tests protect mart calculations where a
+green schema test alone would not prove the business result.
+
+## Production migration decision
+
+Keep the portfolio project deterministic and full-refresh. For a production
+deployment, make order facts incremental on `updated_at` with a bounded lookback
+for late-arriving changes, then rebuild affected monthly partitions. Join facts
+to customer and product snapshots using `dbt_valid_from` and `dbt_valid_to` when
+historical attribute accuracy becomes a reporting requirement. These changes
+belong in the production adapter and orchestration environment, not in the
+small static DuckDB fixture.
 
 ## Intentional scope boundaries
 
-- `dbt_utils` supplies surrogate keys. `dbt_expectations` is installed for
-  future data rules; Elementary and `dbt_artifacts` models remain disabled until
-  a concrete observability workflow requires them.
+- `dbt_utils` supplies surrogate keys; no other dbt package is required.
 - No source freshness checks; static seed business dates are not ingestion
   timestamps.
 - No incremental or microbatch materializations; the local data volume does not
   justify their state and complexity.
-- No semantic models, metrics, exposures, or dbt unit tests until a concrete
-  consumer or transformation requires them.
+- No semantic models, metrics, or exposures until a concrete consumer requires
+  them.
 - No performance benchmark or production SLA; this repository targets local,
   deterministic execution.
 

@@ -1,0 +1,58 @@
+version: 2
+
+unit_tests:
+  - name: customer_lifetime_value_uses_line_revenue
+    model: customer_lifetime_value
+    given:
+      - input: ref('dim_customers')
+        rows:
+          - {customer_id: 10, first_name: Test, last_name: Customer, email: test@example.com, customer_segment: retail, registration_date: '2025-01-01'}
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 1, order_date: '2026-01-02', customer_id: 10, order_status: completed, total_amount: 999.00}
+          - {order_id: 2, order_date: '2026-01-03', customer_id: 10, order_status: cancelled, total_amount: 999.00}
+      - input: ref('fct_order_items')
+        rows:
+          - {order_id: 1, line_total: 10.00}
+          - {order_id: 1, line_total: 15.00}
+          - {order_id: 2, line_total: 100.00}
+    expect:
+      rows:
+        - {customer_id: 10, total_orders: 1, total_spend: 25.00, avg_order_value: 25.00}
+
+  - name: monthly_revenue_uses_lines_and_excludes_cancelled_orders
+    model: monthly_revenue_summary
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 1, order_date: '2026-01-02', customer_id: 10, order_status: completed}
+          - {order_id: 2, order_date: '2026-01-03', customer_id: 20, order_status: cancelled}
+      - input: ref('fct_order_items')
+        rows:
+          - {order_id: 1, line_total: 10.00}
+          - {order_id: 1, line_total: 15.00}
+          - {order_id: 2, line_total: 100.00}
+    expect:
+      rows:
+        - {order_month: '2026-01-01', total_orders: 1, unique_customers: 1, total_revenue: 25.00, avg_order_value: 25.00}
+
+  - name: inventory_velocity_uses_elapsed_calendar_days
+    model: inventory_turnover
+    given:
+      - input: ref('fct_order_items')
+        rows:
+          - {order_id: 1, product_id: 1, quantity: 2, order_date: '2026-01-01'}
+          - {order_id: 2, product_id: 1, quantity: 3, order_date: '2026-01-10'}
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 1, order_status: completed}
+          - {order_id: 2, order_status: completed}
+      - input: ref('fct_inventory_snapshot')
+        rows:
+          - {product_id: 1, quantity_on_hand: 20, reorder_point: 5, reorder_quantity: 10, snapshot_date: '2026-01-10'}
+      - input: ref('dim_products')
+        rows:
+          - {product_id: 1, product_name: Test, sku: TEST-1, category_name: Test, unit_price: 10.00, cost_price: 5.00}
+    expect:
+      rows:
+        - {product_id: 1, total_units_sold: 5, days_with_sales: 2, elapsed_sales_days: 10, avg_units_sold_per_day: 0.50, days_of_inventory_on_hand: 40.0, stock_to_sales_ratio: 40.0}

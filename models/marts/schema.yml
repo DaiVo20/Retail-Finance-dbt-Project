@@ -123,7 +123,7 @@ models:
       - name: unique_customers
         description: Count of distinct customers who placed orders
       - name: total_revenue
-        description: Total revenue for the month
+        description: Total net line revenue for non-cancelled orders in the month
       - name: avg_order_value
         description: Average order value for the month
       - name: min_order_value
@@ -198,6 +198,8 @@ models:
         description: Total units sold to date
       - name: days_with_sales
         description: Number of days with recorded sales
+      - name: elapsed_sales_days
+        description: Inclusive calendar days from first through last recorded sale
       - name: first_sale_date
         description: Date of first recorded sale
       - name: last_sale_date
@@ -207,7 +209,7 @@ models:
       - name: inventory_value_at_retail
         description: Current inventory value at retail price
       - name: avg_units_sold_per_day
-        description: Average daily sales velocity
+        description: Average daily sales velocity across elapsed calendar days
       - name: inventory_turnover_ratio
         description: >
           Turnover ratio = total units sold / current stock.
@@ -275,12 +277,12 @@ models:
       - name: baseline_units
         description: Expected units sold without promotion (baseline)
       - name: incremental_revenue
-        description: Additional revenue attributable to promotion (promoted - baseline)
+        description: Additional net revenue attributable to promotion (promoted net - baseline)
       - name: incremental_units
         description: Additional units sold attributable to promotion
       - name: revenue_lift_pct
         description: >
-          Revenue lift percentage = ((promoted - baseline) / baseline) × 100.
+          Revenue lift percentage = ((promoted net - baseline) / baseline) × 100.
           Shows percentage increase over baseline.
       - name: units_lift_pct
         description: Unit sales lift percentage over baseline

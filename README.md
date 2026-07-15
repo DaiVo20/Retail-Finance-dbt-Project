@@ -23,7 +23,7 @@ uv run dbt build --profiles-dir .
 The checked-in profile writes to `retail_finance.duckdb`. Running `dbt seed`
 explicitly creates the CSV-backed source tables before dbt builds the bronze
 views. A successful build loads 11 seeds, updates 3 snapshots, materializes 31
-models, and runs 192 data tests.
+models, and runs 4 unit tests plus 193 data tests.
 
 ### Common commands
 
@@ -98,20 +98,21 @@ dbt documentation site for full model, column, test, and lineage details.
 
 ## Data quality and dependencies
 
-The 192 data tests cover nullability, uniqueness, relationships, accepted
-values, positive amounts, promotion date ranges, and snapshot current-record
-integrity. Passing tests validate configured constraints, not every business
-rule; see [Known limitations and issues](#known-limitations-and-issues).
+The 193 data tests cover nullability, uniqueness, relationships, accepted
+values, positive amounts, promotion date ranges, snapshot current-record
+integrity, and mart revenue reconciliation. Four unit tests protect customer
+value, revenue, inventory-velocity, and promotion calculations at known edge
+cases.
 
 Dependencies are pinned in [`packages.yml`](packages.yml) and
-[`package-lock.yml`](package-lock.yml). `dbt_utils` supplies surrogate keys;
-`dbt_expectations` is installed for future rules. Elementary and
-`dbt_artifacts` models remain disabled until observability has a real consumer.
+[`package-lock.yml`](package-lock.yml). `dbt_utils` is the only dbt package and
+supplies surrogate keys.
 
 ## Repository layout
 
 ```text
 .
+├── .github/workflows/      # Pull-request dbt validation
 ├── analyses/              # Ad hoc compiled analysis queries
 ├── macros/                # Project macros, including schema naming
 ├── models/
@@ -122,7 +123,7 @@ Dependencies are pinned in [`packages.yml`](packages.yml) and
 ├── seeds/                 # Static CSV fixtures
 ├── snapshots/             # SCD Type 2 definitions
 ├── tests/                 # Generic and singular data tests
-├── dbt_project.yml        # Paths, hooks, schemas, materializations
+├── dbt_project.yml        # Paths, schemas, and materializations
 ├── packages.yml           # dbt package declarations
 ├── profiles.yml           # Local DuckDB target
 └── pyproject.toml          # Python runtime dependencies
@@ -140,25 +141,26 @@ locally and are not project source.
 5. Run the full build and documentation generation before merging.
 
 Use `ref()` for project resources and `source()` for declared source relations
-so dbt can build the dependency graph.
+so dbt can build the dependency graph. Pull requests run the full build in
+GitHub Actions.
 
 ## Known limitations and issues
 
 - This is a static, full-refresh demo without ingestion, orchestration, SLAs,
-  freshness monitoring, incremental models, semantic models, exposures, dbt
-  unit tests, or production deployment configuration.
+  freshness monitoring, incremental models, semantic models, exposures, or
+  production deployment configuration.
 - Gold customer and product dimensions expose current state only; snapshot
   history is not joined to facts by effective date. Inventory and promotion
   metrics also contain documented simplifying assumptions.
-- The current audit found unresolved revenue reconciliation, promotion, and
-  inventory-velocity defects. Do not use mart outputs for financial or
-  operational decisions until they are resolved.
+- Some fixture order headers disagree with their lines. Revenue marts therefore
+  use summed line totals as the financial source of truth and reconcile that
+  rule in a data test.
 
-See the [visual repository and business-logic audit](PONYTAIL_AUDIT_REPORT.html)
-for evidence and recommended fixes.
+See the [pre-remediation visual audit](PONYTAIL_AUDIT_REPORT.html) for the
+evidence that drove the business-rule fixes.
 
 ## Further documentation
 
 - [Implementation plan](IMPLEMENTATION_PLAN.md)
-- [Visual repository and business-logic audit](PONYTAIL_AUDIT_REPORT.html)
+- [Pre-remediation visual repository audit](PONYTAIL_AUDIT_REPORT.html)
 - Generated dbt docs: `uv run dbt docs generate --profiles-dir .`
