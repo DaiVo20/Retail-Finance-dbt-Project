@@ -1,0 +1,9 @@
+supplier_id,supplier_name,contact_email,country,rating
+1,TechSupply Co,contact@techsupply.com,USA,4.5
+2,Global Electronics Ltd,sales@globalelec.com,China,4.2
+3,Fashion Forward Inc,orders@fashionforward.com,Italy,4.7
+4,HomeGoods Wholesale,info@homegoods.com,USA,4.3
+5,SportsPro Distributors,contact@sportspro.com,Germany,4.6
+6,BookWorld Publishers,sales@bookworld.com,UK,4.4
+7,FreshFoods Supply,orders@freshfoods.com,USA,4.8
+8,Furniture Factory,contact@furniturefactory.com,Vietnam,4.1

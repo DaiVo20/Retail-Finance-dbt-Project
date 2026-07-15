@@ -1,0 +1,6 @@
+payment_method_id,method_name,processing_fee_pct
+1,Credit Card,2.5
+2,Debit Card,1.5
+3,PayPal,3.0
+4,Cash,0.0
+5,Bank Transfer,1.0

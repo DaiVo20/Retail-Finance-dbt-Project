@@ -1,0 +1,16 @@
+category_id,category_name,parent_category_id
+1,Electronics,
+2,Computers,1
+3,Smartphones,1
+4,TVs,1
+5,Clothing,
+6,Men's Apparel,5
+7,Women's Apparel,5
+8,Home & Garden,
+9,Furniture,8
+10,Kitchen,8
+11,Sports & Outdoors,
+12,Fitness Equipment,11
+13,Camping,11
+14,Books,
+15,Food & Beverage,

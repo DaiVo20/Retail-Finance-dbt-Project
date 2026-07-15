@@ -1,0 +1,16 @@
+customer_id,first_name,last_name,email,phone,address,city,state,zip_code,region_id,registration_date,customer_segment
+1,John,Smith,john.smith@email.com,555-0101,123 Main St,New York,NY,10001,1,2025-03-15,Premium
+2,Sarah,Johnson,sarah.j@email.com,555-0102,456 Oak Ave,Miami,FL,33101,2,2025-05-22,Standard
+3,Michael,Williams,m.williams@email.com,555-0103,789 Pine Rd,Chicago,IL,60601,3,2024-11-10,Premium
+4,Emily,Brown,emily.brown@email.com,555-0104,321 Elm St,Phoenix,AZ,85001,4,2025-01-08,Standard
+5,David,Jones,david.jones@email.com,555-0105,654 Maple Dr,Los Angeles,CA,90001,5,2024-08-19,Premium
+6,Jessica,Garcia,jgarcia@email.com,555-0106,987 Cedar Ln,Boston,MA,02101,1,2025-06-30,Standard
+7,James,Martinez,james.m@email.com,555-0107,147 Birch Ave,Atlanta,GA,30301,2,2025-02-14,Budget
+8,Jennifer,Rodriguez,jrodriguez@email.com,555-0108,258 Spruce St,Detroit,MI,48201,3,2024-12-03,Standard
+9,Robert,Hernandez,rhernandez@email.com,555-0109,369 Willow Rd,Dallas,TX,75201,4,2025-04-11,Premium
+10,Lisa,Lopez,lisa.lopez@email.com,555-0110,741 Ash Dr,San Francisco,CA,94101,5,2024-09-27,Premium
+11,William,Gonzalez,wgonzalez@email.com,555-0111,852 Poplar Ln,Portland,ME,04101,1,2025-07-05,Standard
+12,Mary,Wilson,mary.wilson@email.com,555-0112,963 Fir Ave,Charlotte,NC,28201,2,2025-03-28,Budget
+13,Thomas,Anderson,tanderson@email.com,555-0113,159 Hickory St,Cleveland,OH,44101,3,2024-10-16,Standard
+14,Patricia,Thomas,pthomas@email.com,555-0114,357 Walnut Rd,Austin,TX,78701,4,2025-05-09,Premium
+15,Charles,Taylor,ctaylor@email.com,555-0115,486 Cypress Dr,Seattle,WA,98101,5,2024-07-22,Standard

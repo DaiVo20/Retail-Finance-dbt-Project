@@ -1,0 +1,53 @@
+order_id,customer_id,order_date,order_status,payment_method_id,shipping_address,shipping_city,shipping_state,shipping_zip,total_amount
+1001,1,2026-01-05,Delivered,1,123 Main St,New York,NY,10001,1549.98
+1002,3,2026-01-08,Delivered,2,789 Pine Rd,Chicago,IL,60601,899.99
+1003,5,2026-01-12,Delivered,3,654 Maple Dr,Los Angeles,CA,90001,2249.97
+1004,2,2026-01-15,Delivered,1,456 Oak Ave,Miami,FL,33101,149.99
+1005,9,2026-01-18,Delivered,1,369 Willow Rd,Dallas,TX,75201,349.99
+1006,7,2026-01-22,Cancelled,4,147 Birch Ave,Atlanta,GA,30301,59.99
+1007,10,2026-01-25,Delivered,2,741 Ash Dr,San Francisco,CA,94101,1799.98
+1008,4,2026-01-28,Delivered,1,321 Elm St,Phoenix,AZ,85001,284.98
+1009,14,2026-02-02,Delivered,3,357 Walnut Rd,Austin,TX,78701,899.99
+1010,6,2026-02-05,Delivered,1,987 Cedar Ln,Boston,MA,02101,329.98
+1011,1,2026-02-10,Delivered,1,123 Main St,New York,NY,10001,71.99
+1012,12,2026-02-12,Delivered,4,963 Fir Ave,Charlotte,NC,28201,249.99
+1013,8,2026-02-14,Delivered,2,258 Spruce St,Detroit,MI,48201,159.98
+1014,15,2026-02-18,Delivered,1,486 Cypress Dr,Seattle,WA,98101,1299.99
+1015,3,2026-02-21,Shipped,3,789 Pine Rd,Chicago,IL,60601,469.97
+1016,11,2026-02-25,Delivered,1,852 Poplar Ln,Portland,ME,04101,119.99
+1017,5,2026-02-28,Delivered,2,654 Maple Dr,Los Angeles,CA,90001,749.99
+1018,9,2026-03-03,Delivered,1,369 Willow Rd,Dallas,TX,75201,599.97
+1019,2,2026-03-07,Delivered,3,456 Oak Ave,Miami,FL,33101,1499.99
+1020,14,2026-03-10,Delivered,1,357 Walnut Rd,Austin,TX,78701,239.97
+1021,7,2026-03-15,Delivered,2,147 Birch Ave,Atlanta,GA,30301,299.99
+1022,1,2026-03-18,Delivered,1,123 Main St,New York,NY,10001,179.98
+1023,10,2026-03-22,Delivered,4,741 Ash Dr,San Francisco,CA,94101,899.99
+1024,4,2026-03-25,Delivered,1,321 Elm St,Phoenix,AZ,85001,89.99
+1025,6,2026-03-28,Cancelled,2,987 Cedar Ln,Boston,MA,02101,749.99
+1026,13,2026-04-01,Delivered,3,159 Hickory St,Cleveland,OH,44101,1549.98
+1027,8,2026-04-05,Delivered,1,258 Spruce St,Detroit,MI,48201,674.98
+1028,3,2026-04-08,Delivered,2,789 Pine Rd,Chicago,IL,60601,349.99
+1029,15,2026-04-12,Delivered,1,486 Cypress Dr,Seattle,WA,98101,144.98
+1030,12,2026-04-15,Delivered,4,963 Fir Ave,Charlotte,NC,28201,59.99
+1031,5,2026-04-18,Delivered,1,654 Maple Dr,Los Angeles,CA,90001,2649.96
+1032,9,2026-04-22,Delivered,3,369 Willow Rd,Dallas,TX,75201,299.99
+1033,14,2026-04-25,Shipped,2,357 Walnut Rd,Austin,TX,78701,899.99
+1034,2,2026-04-28,Delivered,1,456 Oak Ave,Miami,FL,33101,449.97
+1035,1,2026-05-02,Delivered,1,123 Main St,New York,NY,10001,1299.99
+1036,11,2026-05-05,Delivered,2,852 Poplar Ln,Portland,ME,04101,279.97
+1037,7,2026-05-09,Delivered,3,147 Birch Ave,Atlanta,GA,30301,63.99
+1038,10,2026-05-12,Delivered,1,741 Ash Dr,San Francisco,CA,94101,1649.98
+1039,4,2026-05-16,Delivered,4,321 Elm St,Phoenix,AZ,85001,119.99
+1040,6,2026-05-19,Delivered,1,987 Cedar Ln,Boston,MA,02101,899.99
+1041,3,2026-05-22,Delivered,2,789 Pine Rd,Chicago,IL,60601,424.97
+1042,15,2026-05-25,Delivered,1,486 Cypress Dr,Seattle,WA,98101,749.99
+1043,8,2026-05-28,Cancelled,3,258 Spruce St,Detroit,MI,48201,249.99
+1044,13,2026-06-01,Delivered,1,159 Hickory St,Cleveland,OH,44101,719.98
+1045,9,2026-06-04,Delivered,2,369 Willow Rd,Dallas,TX,75201,1499.99
+1046,12,2026-06-08,Delivered,4,963 Fir Ave,Charlotte,NC,28201,179.98
+1047,1,2026-06-11,Delivered,1,123 Main St,New York,NY,10001,349.99
+1048,5,2026-06-14,Shipped,3,654 Maple Dr,Los Angeles,CA,90001,1049.97
+1049,14,2026-06-18,Delivered,1,357 Walnut Rd,Austin,TX,78701,549.98
+1050,2,2026-06-22,Delivered,2,456 Oak Ave,Miami,FL,33101,899.99
+1051,10,2026-06-25,Delivered,1,741 Ash Dr,San Francisco,CA,94101,284.97
+1052,7,2026-06-28,Delivered,4,147 Birch Ave,Atlanta,GA,30301,299.99

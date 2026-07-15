@@ -1,0 +1,9 @@
+promotion_id,promotion_name,discount_pct,start_date,end_date,promotion_type
+1,New Year Sale,15.0,2026-01-01,2026-01-15,Seasonal
+2,Valentine's Special,10.0,2026-02-10,2026-02-14,Holiday
+3,Spring Clearance,25.0,2026-03-20,2026-04-05,Seasonal
+4,Easter Weekend,12.0,2026-04-10,2026-04-13,Holiday
+5,Mother's Day Promo,20.0,2026-05-08,2026-05-11,Holiday
+6,Summer Kickoff,18.0,2026-06-01,2026-06-15,Seasonal
+7,Flash Sale Electronics,30.0,2026-02-20,2026-02-22,Flash
+8,Mid-Year Clearance,22.0,2026-06-25,2026-06-30,Clearance

@@ -1,0 +1,21 @@
+product_id,product_name,category_id,supplier_id,unit_price,cost_price,sku
+1,Laptop Pro 15,2,1,1299.99,850.00,ELEC-LAP-001
+2,Smartphone X12,3,2,899.99,600.00,ELEC-PHN-002
+3,4K Smart TV 55,4,2,749.99,500.00,ELEC-TV-003
+4,Wireless Earbuds,1,1,149.99,80.00,ELEC-AUD-004
+5,Men's Denim Jeans,6,3,59.99,25.00,CLTH-MEN-005
+6,Women's Summer Dress,7,3,79.99,35.00,CLTH-WOM-006
+7,Office Chair Deluxe,9,8,299.99,150.00,FURN-CHR-007
+8,Coffee Maker Pro,10,4,89.99,45.00,KTCH-COF-008
+9,Treadmill Elite,12,5,1499.99,900.00,SPRT-FIT-009
+10,Camping Tent 4P,13,5,249.99,120.00,SPRT-CMP-010
+11,Best Seller Novel,14,6,24.99,10.00,BOOK-FIC-011
+12,Organic Coffee 1lb,15,7,15.99,8.00,FOOD-BEV-012
+13,Gaming Keyboard,2,1,129.99,65.00,ELEC-GAM-013
+14,Yoga Mat Premium,12,5,39.99,18.00,SPRT-FIT-014
+15,Blender 1000W,10,4,69.99,35.00,KTCH-BLE-015
+16,LED Desk Lamp,8,4,34.99,15.00,HOME-LGT-016
+17,Running Shoes,11,5,119.99,60.00,SPRT-SHO-017
+18,Cookbook Collection,14,6,34.99,15.00,BOOK-COK-018
+19,Dining Table Set,9,8,899.99,450.00,FURN-TBL-019
+20,Smartwatch Series 5,1,2,349.99,200.00,ELEC-WTC-020
